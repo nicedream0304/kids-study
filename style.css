@@ -1,0 +1,44 @@
+/* 우리 아이 공부방 - 모든 페이지가 같이 쓰는 모양 */
+:root {
+  --bg: #fff7ea;
+  --card: #ffffff;
+  --ink: #2d2318;
+  --soft: #7b6a57;
+  --line: #efe2cc;
+  --accent: #ff7a45;
+  --good: #2fae6b;
+  --bad: #e5484d;
+  --shadow: 0 6px 0 rgba(0, 0, 0, .07);
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 18px/1.6 "Noto Sans KR", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 24px 18px 60px; }
+h1, h2, h3, .jua { font-family: Jua, "Noto Sans KR", sans-serif; font-weight: 400; }
+h1 { font-size: clamp(32px, 6vw, 46px); line-height: 1.15; margin: 8px 0 6px; }
+h2 { font-size: 28px; margin: 0 0 8px; }
+.lead { color: var(--soft); margin: 0 0 24px; }
+a { color: inherit; }
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.top a { text-decoration: none; font-weight: 700; color: var(--soft); }
+.top .me { margin-left: auto; font-size: 15px; color: var(--soft); }
+
+.btn {
+  font: inherit; font-weight: 700; border: 0; cursor: pointer;
+  min-height: 52px; padding: 0 22px; border-radius: 16px;
+  background: var(--line); color: var(--ink); box-shadow: var(--shadow);
+}
+.btn.go { background: var(--accent); color: #fff; }
+.btn:active { transform: translateY(3px); box-shadow: none; }
+.btn:focus-visible, input:focus-visible { outline: 4px solid #ffd2bd; outline-offset: 2px; }
+.card { background: var(--card); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); }
+input[type=text] {
+  font: inherit; padding: 12px 14px; border-radius: 14px;
+  border: 2px solid var(--line); background: #fff; color: var(--ink); width: 100%;
+}
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

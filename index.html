@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 아이 공부방</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 18px; }
+  .app { display: block; text-decoration: none; transition: transform .15s; }
+  .app:hover { transform: translateY(-3px); }
+  .app .ico { font-size: 54px; line-height: 1; }
+  .app b { display: block; font: 26px/1.2 Jua, sans-serif; margin: 12px 0 4px; }
+  .app span { color: var(--soft); font-size: 16px; }
+  .app.soon { opacity: .5; pointer-events: none; }
+  .hello { display: flex; gap: 10px; align-items: center; margin: 0 0 22px; flex-wrap: wrap; }
+  .hello input { max-width: 220px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>우리 아이 공부방 📚</h1>
+  <p class="lead">하루 10분, 재미있게 공부해요.</p>
+
+  <div class="hello card" id="hello">
+    <span id="hi">이름을 적어 주세요 👉</span>
+    <input type="text" id="name" maxlength="10" placeholder="내 이름" aria-label="내 이름">
+    <button class="btn" id="saveName">저장</button>
+  </div>
+
+  <!-- 새 앱을 만들면 여기에 카드를 하나 더 붙이면 돼요 -->
+  <div class="apps">
+    <a class="app card" href="idioms.html">
+      <div class="ico">🐉</div>
+      <b>사자성어 퀴즈</b>
+      <span>네 글자 속 옛이야기, 뜻을 맞혀 봐요</span>
+    </a>
+    <div class="app card soon" aria-hidden="true">
+      <div class="ico">🚧</div>
+      <b>다음 공부</b>
+      <span>곧 생겨요</span>
+    </div>
+  </div>
+</main>
+<script>
+  // 이름은 이 기기 안에만 저장돼요 (인터넷에 올라가지 않아요)
+  const nameBox = document.getElementById("name");
+  function showName() {
+    const n = localStorage.getItem("kids-name") || "";
+    nameBox.value = n;
+    document.getElementById("hi").textContent = n ? `${n}, 안녕! 오늘은 뭘 할까?` : "이름을 적어 주세요 👉";
+  }
+  document.getElementById("saveName").onclick = () => { localStorage.setItem("kids-name", nameBox.value.trim()); showName(); };
+  showName();
+</script>
+</body>
+</html>
