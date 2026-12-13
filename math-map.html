@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>초등수학 개념 흐름도 - 우리 아이 공부방</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 깔끔한 교과서 부록, 학생과 학부모가 한눈에 읽는 계통도
+   IDEA: 교과서 맨 뒤 '개념 흐름도' 페이지를 정돈해 다시 인쇄한 것
+   PICTURE: 학년×영역 격자 위 개념 카드와 화살표, 누르면 계통이 빛남
+   COLOUR and TYPE: 영역별 4색(파랑·초록·빨강·노랑), 흰 바탕, IBM Plex Sans KR
+   LAYOUT: 제목 → 사용법 → 흐름도(가로 스크롤 허용) → 선택 개념 정보 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12151c);--ink:light-dark(#1b2230,#e8ebf2);--mute:light-dark(#5d6677,#9aa3b5);--line:light-dark(#d9dde6,#2c3342);
+--b:light-dark(#2f5fd0,#7ea3ff);--bb:light-dark(#eef3ff,#18213a);--g:light-dark(#1f7a55,#5fcf9c);--gb:light-dark(#ecf7f1,#142a22);
+--r:light-dark(#c23b3b,#ff8a8a);--rb:light-dark(#fdf0f0,#2e1719);--y:light-dark(#a8740a,#f2c45a);--yb:light-dark(#fdf7e6,#2b2414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.back{display:inline-block;margin-bottom:12px;font-weight:700;color:var(--mute);text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 10px;text-wrap:balance;font-weight:700;letter-spacing:-.02em}
+.lead{color:var(--mute);margin:0;max-width:62ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+</style>
+<header class="band" style="padding-bottom:12px">
+<div class="wrap">
+<a class="back" href="index.html">← 공부방</a>
+<h1>초등수학 개념 흐름도</h1>
+<p class="lead">초등 2학년부터 6학년까지, 개념이 어떤 순서로 쌓이는지 영역별로 정리했습니다. 개념 상자를 누르면 <b>먼저 알아야 할 개념</b>과 <b>이어지는 개념</b>이 함께 표시됩니다.</p>
+<div class="legend">
+<span><i style="background:var(--b)"></i>수와 연산</span>
+<span><i style="background:var(--g)"></i>변화와 관계</span>
+<span><i style="background:var(--r)"></i>도형과 측정</span>
+<span><i style="background:var(--y)"></i>자료와 가능성</span>
+<span><i style="background:var(--y);border-radius:50%"></i>노란 점: 개념 노트가 있는 개념</span>
+</div>
+</div>
+</header>
+
+<style>
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}
+.chart{position:relative;display:grid;grid-template-columns:76px repeat(5,minmax(0,1fr));column-gap:22px;row-gap:12px;min-width:960px;padding:0 18px 8px 4px}
+.gh{grid-row:1;text-align:center;font-weight:700;font-size:15px;padding:8px 4px;border-bottom:2px solid var(--ink);position:relative;z-index:2}
+.gh small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.bg{grid-column:1/-1;border-radius:14px;margin:-6px -4px;z-index:0}
+.lab{grid-column:1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:15px;line-height:1.3;z-index:2;padding:0 4px}
+svg.ar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+svg.ar path{fill:none;stroke-width:1.6;stroke-dasharray:5 4;opacity:.75;transition:opacity .2s,stroke-width .2s}
+svg.ar path.on{opacity:1;stroke-width:2.6;stroke-dasharray:none}
+svg.ar path.off{opacity:.1}
+.node{position:relative;z-index:2;align-self:center;background:var(--bg);border:1.5px solid var(--c);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;line-height:1.35;color:var(--ink);text-align:center;cursor:pointer;min-height:44px;transition:opacity .2s,transform .2s,box-shadow .2s}
+.node:hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.node:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.node span{display:block}
+.node.sel{background:var(--c);color:var(--bg);font-weight:700;transform:scale(1.04)}
+.node.rel{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent);font-weight:500}
+.chart.focus .node:not(.sel):not(.rel){opacity:.28}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(min-width:1000px){.hint.m{display:none}}
+</style>
+<section class="band" style="padding-top:8px">
+<div class="wrap">
+<div class="scroll"><div class="chart" id="chart"><svg class="ar" id="ar"></svg></div></div>
+<p class="hint m">화면이 좁으면 흐름도를 좌우로 밀어서 보세요.</p>
+</div>
+</section>
+
+<style>
+.info{border-top:2px solid var(--ink);padding-top:18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:24px}
+.info h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+.info h3{font-size:14px;margin:0 0 8px;color:var(--mute);font-weight:500}
+.info ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.info li{display:flex;gap:10px;align-items:baseline;font-size:15px}
+.info li b{flex:none;font-size:12px;font-weight:500;color:var(--mute);width:5.2em;white-space:nowrap}
+.info .empty{color:var(--mute);font-size:15px}
+.clr{margin-top:12px;font:inherit;font-size:14px;padding:10px 16px;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.clr:focus-visible{outline:3px solid var(--b)}
+@media(max-width:760px){.info{grid-template-columns:1fr}}
+</style>
+<section class="band" style="padding-top:0">
+<div class="wrap info" id="info"></div>
+</section>
+<style>
+.has::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--y);border:2px solid var(--bg)}
+.note{max-width:900px;margin:0 auto}
+.note[hidden]{display:none}
+.nhead{border-top:2px solid var(--ink);padding-top:20px;margin-bottom:8px}
+.nhead small{color:var(--mute);font-size:14px}
+.nhead h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:4px 0 8px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
+.toc a{font-size:14px;padding:8px 12px;border-radius:999px;background:var(--bb);color:var(--b);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,28px);margin:16px 0;scroll-margin-top:16px}
+.card h3{font-size:21px;line-height:1.3;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+.card h3 b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--b);color:var(--bg);display:inline-grid;place-items:center;font-size:15px}
+.card p{margin:8px 0}.card ul{margin:8px 0;padding-left:1.2em}.card li{margin:4px 0}
+.big{font-size:17px}
+.ex{background:var(--bb);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:16px}
+.ex .lb,.tip .lb,.deep .lb{display:inline-block;font-size:13px;font-weight:700;margin-bottom:4px}
+.ex .lb{color:var(--b)}
+.tip{background:var(--rb);border-radius:10px;padding:12px 16px;margin:12px 0}.tip .lb{color:var(--r)}
+.deep{background:var(--yb);border-radius:10px;padding:12px 16px;margin:12px 0}.deep .lb{color:var(--y)}
+.pv{border-collapse:collapse;margin:10px 0;font-variant-numeric:tabular-nums;font-size:16px}
+.pv th,.pv td{border:1px solid var(--line);padding:6px 10px;text-align:center;white-space:nowrap}
+.pv th{background:var(--bb);font-weight:500;font-size:14px}
+.pv td.hl{background:var(--yb);font-weight:700}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+.chain span{border:1.5px solid var(--b);border-radius:8px;padding:5px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chain i{font-style:normal;font-size:13px;color:var(--mute)}
+.tool{border:2px solid var(--b);border-radius:12px;padding:16px;margin:14px 0}
+.tool label{font-weight:700;display:block;margin-bottom:6px}
+.tool input{font:inherit;font-size:18px;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;max-width:420px;min-height:44px;font-variant-numeric:tabular-nums}
+.tool input:focus-visible{outline:3px solid var(--b)}
+.two{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.two input{max-width:260px}
+.groups{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.grp{text-align:center}.grp div{font-size:22px;font-weight:700;letter-spacing:.08em;border:1.5px solid var(--b);border-radius:8px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.grp small{display:block;color:var(--b);font-weight:700;margin-top:3px}
+.out{font-size:19px;font-weight:700;margin-top:6px}
+.res{margin-top:10px;font-size:17px}
+.scroll{overflow-x:auto}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{font:inherit;font-size:15px;padding:10px 16px;min-height:44px;border-radius:8px;border:1.5px solid var(--b);background:var(--b);color:var(--bg);cursor:pointer}
+.btn.o{background:transparent;color:var(--b)}.btn:focus-visible{outline:3px solid var(--y)}
+input[type=range]{accent-color:var(--b);min-height:32px}
+.pdfbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}.pdfbar[hidden]{display:none}
+</style>
+<section class="band" style="padding-top:0"><div class="note" id="note" hidden></div></section>
+
+
+<script>
+{
+const G=['초등 2학년','초등 3학년','초등 4학년','초등 5학년','초등 6학년'];
+const GS=['초2','초3','초4','초5','초6'];
+const D=[
+ {k:'n',name:'수와<br>연산',c:'--b',bg:'--bb',rows:6},
+ {k:'a',name:'변화와<br>관계',c:'--g',bg:'--gb',rows:1},
+ {k:'g',name:'도형과<br>측정',c:'--r',bg:'--rb',rows:6},
+ {k:'s',name:'자료와<br>가능성',c:'--y',bg:'--yb',rows:4}];
+// [id, 영역, 학년열(1-5), 영역 내 행, 행 span, 이름]
+const N=[
+ ['n1','n',1,1,1,'세 자리 수|네 자리 수'],
+ ['n2','n',1,2,1,'덧셈과 뺄셈'],
+ ['n3','n',1,3,1,'곱셈|곱셈구구'],
+ ['m1','n',2,1,1,'분수와 소수|분수'],
+ ['m2','n',2,2,1,'덧셈과 뺄셈'],
+ ['m3','n',2,3,1,'나눗셈|곱셈|곱셈과 나눗셈'],
+ ['p1','n',3,1,1,'큰 수'],
+ ['p2','n',3,2,1,'곱셈과 나눗셈'],
+ ['p3','n',3,3,1,'분수의 덧셈과 뺄셈'],
+ ['p4','n',3,4,1,'소수의 덧셈과 뺄셈'],
+ ['q1','n',4,1,1,'자연수의 혼합 계산'],
+ ['q2','n',4,2,1,'약수와 배수|약분과 통분'],
+ ['q3','n',4,3,1,'분수의 덧셈과 뺄셈'],
+ ['q4','n',4,4,1,'분수의 곱셈'],
+ ['q5','n',4,5,1,'소수의 곱셈'],
+ ['q6','n',4,6,1,'수의 범위와 어림하기'],
+ ['t4','n',5,4,1,'분수의 나눗셈'],
+ ['t5','n',5,5,1,'소수의 나눗셈'],
+ ['a1','a',1,1,1,'규칙 찾기'],
+ ['a3','a',3,1,1,'규칙 찾기'],
+ ['a4','a',4,1,1,'규칙과 대응'],
+ ['a5','a',5,1,1,'비와 비율|비례식과 비례배분'],
+ ['g1','g',1,1,1,'여러 가지 도형'],
+ ['g5','g',1,5,1,'길이 재기'],
+ ['g6','g',1,6,1,'시각과 시간'],
+ ['h1','g',2,1,1,'평면도형'],
+ ['h2','g',2,2,1,'원'],
+ ['h5','g',2,5,1,'길이와 시간'],
+ ['h6','g',2,6,1,'들이와 무게'],
+ ['i1','g',3,1,1,'삼각형'],
+ ['i2','g',3,2,1,'사각형|(수직과 평행)'],
+ ['i3','g',3,3,1,'다각형'],
+ ['i4','g',3,4,1,'평면도형의 이동'],
+ ['i6','g',3,6,1,'각도'],
+ ['j2','g',4,2,1,'합동과 대칭'],
+ ['j3','g',4,3,1,'직육면체'],
+ ['j6','g',4,6,1,'다각형의 넓이'],
+ ['k2','g',5,2,2,'각기둥과 각뿔|쌓기나무|원기둥, 원뿔, 구'],
+ ['k5','g',5,5,1,'원의 넓이'],
+ ['k6','g',5,6,1,'직육면체의|겉넓이와 부피'],
+ ['s1','s',1,1,1,'분류하기'],
+ ['s2','s',1,2,1,'표와 그래프'],
+ ['u2','s',2,2,1,'자료의 정리'],
+ ['v3','s',3,3,1,'막대그래프'],
+ ['v4','s',3,4,1,'꺾은선그래프'],
+ ['w4','s',4,4,1,'평균과 가능성'],
+ ['x2','s',5,2,1,'여러 가지 그래프']];
+// [출발, 도착, 경로]  경로: 기본 / above(영역 위로 우회) / drop(아래로 내려가 대상 위로) / right(오른쪽 바깥으로 우회) / below
+const E=[
+ ['n1','m1'],['n1','p1','above'],['n2','m2'],['n2','n3'],['n3','m3'],
+ ['m3','p2'],['m1','p3'],['p2','q1'],['p2','q2'],['q1','q2'],['q2','q3'],['p3','q3'],['p3','p4'],
+ ['q3','q4'],['q4','t4'],['p4','q5'],['q5','t5'],
+ ['a1','a3'],['a3','a4'],['a4','a5'],['a5','x2','right'],
+ ['g1','h1'],['h1','i1'],['h1','h2'],['h1','i4'],['i1','i2'],['i2','i3'],['i2','j2'],['i2','j3'],['i4','j2'],
+ ['j2','k2'],['j3','k2'],['h2','k5','drop'],['g5','h5'],['g6','h5'],['j6','k5'],['j6','k6'],
+ ['s1','s2'],['s2','u2'],['u2','v3'],['v3','v4'],['v4','w4'],['w4','x2']];
+
+const ch=document.getElementById('chart'),svg=document.getElementById('ar'),info=document.getElementById('info');
+const byId={};N.forEach(n=>byId[n[0]]={id:n[0],d:n[1],col:n[2],r:n[3],span:n[4],lines:n[5].split('|')});
+const dom={};let row=2,h='';
+G.forEach((g,i)=>{h+=`<div class="gh" style="grid-column:${i+2}">${g}</div>`});
+D.forEach(d=>{d.start=row;dom[d.k]=d;
+ h+=`<div class="bg" data-b="${d.k}" style="grid-row:${row}/span ${d.rows};background:var(${d.bg})"></div>`;
+ h+=`<div class="lab" style="grid-row:${row}/span ${d.rows};color:var(${d.c})">${d.name}</div>`;
+ row+=d.rows});
+N.forEach(n=>{const o=byId[n[0]],d=dom[o.d];
+ h+=`<button class="node" id="${o.id}" style="--c:var(${d.c});grid-column:${o.col+1};grid-row:${d.start+o.r-1}/span ${o.span}">${o.lines.map(l=>`<span>${l}</span>`).join('')}</button>`});
+ch.insertAdjacentHTML('beforeend',h);
+
+const out={},inn={};E.forEach(([a,b])=>{(out[a]=out[a]||[]).push(b);(inn[b]=inn[b]||[]).push(a)});
+const walk=(id,m,s=new Set())=>{(m[id]||[]).forEach(x=>{if(!s.has(x)){s.add(x);walk(x,m,s)}});return s};
+const name=id=>byId[id].lines.join(', ');
+
+const draw=()=>{
+ const R=ch.getBoundingClientRect(),gap=22;
+ const rc=id=>{const r=document.getElementById(id).getBoundingClientRect();return{l:r.left-R.left,r:r.right-R.left,t:r.top-R.top,b:r.bottom-R.top,cx:(r.left+r.right)/2-R.left,cy:(r.top+r.bottom)/2-R.top}};
+ let p='<defs>'+D.map(d=>`<marker id="m${d.k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(${d.c});stroke:none;opacity:1"/></marker>`).join('')+'</defs>';
+ E.forEach(([a,b,t])=>{
+  const A=rc(a),B=rc(b),oa=byId[a],ob=byId[b],k=oa.d;
+  let d;
+  if(oa.col===ob.col&&!t){d=`M${A.cx} ${A.b}V${B.t-2}`}
+  else if(t==='top'){d=`M${A.r} ${A.cy}H${B.cx}V${B.t-2}`}
+  else if(t==='above'){const bg=ch.querySelector(`.bg[data-b="${oa.d}"]`).getBoundingClientRect(),yt=bg.top-R.top+5;
+   d=`M${A.r} ${A.cy}H${A.r+gap/2}V${yt}H${B.l-gap/2}V${B.cy}H${B.l-2}`}
+  else if(t==='drop'){d=`M${A.cx} ${A.b}V${B.t-7}H${B.cx}V${B.t-2}`}
+  else if(t==='right'){d=`M${A.r} ${A.cy}H${A.r+12}V${B.cy}H${B.r+2}`}
+  else if(t==='below'){const bg=ch.querySelector(`.bg[data-b="${ob.d}"]`).getBoundingClientRect(),yb=bg.bottom-R.top-4;
+   d=`M${A.r} ${A.cy}H${A.r+gap/2}V${yb}H${B.cx}V${B.b+2}`}
+  else{const mx=ob.col-oa.col===1?(A.r+B.l)/2:A.r+gap/2;d=`M${A.r} ${A.cy}H${mx}V${B.cy}H${B.l-2}`}
+  p+=`<path data-a="${a}" data-b="${b}" d="${d}" style="stroke:var(${dom[k].c})" marker-end="url(#m${k})"/>`});
+ svg.innerHTML=p;mark()};
+
+const PV=(h,rows,hl=[])=>`<div class="scroll"><table class="pv"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map((r,ri)=>`<tr>${r.map((c,ci)=>`<td${hl.includes(ri+':'+ci)?' class="hl"':''}>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const CH=a=>`<div class="chain">${a.map((x,i)=>i%2?`<i>${x}</i>`:`<span>${x}</span>`).join('')}</div>`;
+const NOTES={
+ p1:{title:'큰 수',sub:'초등 4-1 · 1단원 · 디딤돌 응용 + 최상위 수학 개념을 합쳐 정리',
+ intro:'우리가 아는 가장 큰 단위는 천(1000)이었지요. 1000이 10개 모이면 새 이름 <b>만</b>이 생기고, 그다음부터는 <b>네 자리마다</b> 만 → 억 → 조로 이름이 바뀝니다. 이 규칙 하나만 알면 아무리 큰 수도 읽고, 쓰고, 비교할 수 있어요.',
+ cards:[
+ ['만 알아보기',`<p class="big">1000이 10개 모이면 <b>10000</b>이 됩니다. <b>1만</b>이라고도 쓰고, <b>만</b> 또는 <b>일만</b>이라고 읽어요.</p>
+ <div class="ex"><span class="lb">생활 속 예</span><br>천 원짜리 지폐 10장 = 만 원짜리 지폐 1장</div>
+ ${CH(['1','10배','10','10배','100','10배','1000','10배','10000'])}
+ <p>10000은 이렇게 여러 방법으로 말할 수 있어요.</p>
+ <ul><li>9000보다 1000만큼 더 큰 수</li><li>9900보다 100만큼 더 큰 수</li><li>9990보다 10만큼 더 큰 수</li><li>9999보다 1만큼 더 큰 수</li></ul>
+ <div class="ex"><span class="lb">몇만</span><br>10000이 2개 → 20000(이만), 3개 → 30000(삼만), 4개 → 40000(사만)</div>`],
+ ['다섯 자리 수와 자릿값',`<p class="big">10000이 5개, 1000이 7개, 100이 5개, 10이 2개, 1이 4개인 수는 <b>57524</b>이고, <b>오만 칠천오백이십사</b>라고 읽어요.</p>
+ ${PV(['','만의 자리','천의 자리','백의 자리','십의 자리','일의 자리'],[['숫자','5','7','5','2','4'],['나타내는 값','50000','7000','500','20','4']],['0:1','1:1','0:3','1:3'])}
+ <p><span class="n">57524 = 50000 + 7000 + 500 + 20 + 4</span></p>
+ <p>숫자 <b>5</b>가 두 번 나오지만, 만의 자리에서는 <b>50000</b>, 백의 자리에서는 <b>500</b>을 나타내요. <b>같은 숫자라도 자리에 따라 나타내는 값이 달라요.</b></p>
+ <div class="tip"><span class="lb">주의</span><br>• 숫자가 0인 자리는 읽지 않아요. 50316 → 오만 삼백십육<br>• 하지만 쓸 때는 읽지 않은 자리에 <b>0을 꼭</b> 써요. 칠만 삼천이십일 → 73021<br>• 숫자가 1이면 자릿값만 읽어요. 16 → '일십육'이 아니라 '십육'</div>`],
+ ['십만, 백만, 천만',`<p class="big">만이 10개면 <b>십만</b>, 100개면 <b>백만</b>, 1000개면 <b>천만</b>이에요. 한 자리 올라갈 때마다 10배가 돼요.</p>
+ ${PV(['','쓰기','읽기'],[['10000이 10개인 수','100000 또는 10만','십만'],['10000이 100개인 수','1000000 또는 100만','백만'],['10000이 1000개인 수','10000000 또는 1000만','천만']])}
+ <div class="ex"><span class="lb">예</span><br>10000이 2754개인 수 → <b>27540000</b> 또는 <b>2754만</b> → 이천칠백오십사만<br>뒤에서부터 네 자리마다 선을 그으면 <span class="n">2754 | 0000</span> 처럼 읽기 쉬워져요.</div>`],
+ ['억',`<p class="big">1000만이 10개인 수는 <b>100000000</b>(0이 8개), <b>1억</b>이라고 쓰고 <b>억</b> 또는 <b>일억</b>이라고 읽어요.</p>
+ <div class="ex"><span class="lb">예</span><br>1억이 8317개인 수 → <b>8317억</b> = 831700000000 → 팔천삼백십칠억</div>
+ ${PV(['천','백','십','일','천','백','십','일','천','백','십','일'],[['8','3','1','7','0','0','0','0','0','0','0','0'],['','','','억','','','','만','','','','일']])}
+ <div class="deep"><span class="lb">궁금해요: '만만'은 없나요?</span><br>네 자리마다 단위가 바뀌어요. 만, 십만, 백만, 천만 다음에는 '만만'이 아니라 <b>억</b>이 와요.</div>`],
+ ['조',`<p class="big">1000억이 10개인 수는 <b>1000000000000</b>(0이 12개), <b>1조</b>라고 쓰고 <b>조</b> 또는 <b>일조</b>라고 읽어요.</p>
+ ${CH(['1만','10000배','1억','10000배','1조'])}
+ <div class="ex"><span class="lb">예</span><br>1조가 2905개인 수 → <b>2905조</b> → 이천구백오조</div>
+ <p>억, 십억, 백억, 천억 다음에는 '만억'이 아니라 <b>조</b>가 와요.</p>`],
+ ['큰 수 읽고 쓰기 (총정리)',`<p class="big">큰 수를 읽는 방법은 딱 두 단계예요.</p>
+ <ol><li><b>일의 자리부터 네 자리씩</b> 끊어요.</li><li><b>왼쪽부터</b> 조, 억, 만을 붙여 읽어요.</li></ol>
+ <div class="ex"><span class="lb">예 1</span><br><span class="n">7316 | 4286 | 5196 | 1006</span><br>→ 7316조 4286억 5196만 1006<br>→ 칠천삼백십육조 사천이백팔십육억 오천백구십육만 천육</div>
+ <div class="ex"><span class="lb">예 2</span><br><span class="n">58 | 2736 | 0013 | 0000</span><br>→ 58조 2736억 13만 → 오십팔조 이천칠백삼십육억 십삼만</div>
+ <p>반대로 수로 쓸 때는, 읽지 않은 자리를 <b>0으로 채워 네 자리씩</b> 맞춰요.</p>
+ <div class="tool"><label for="rd">직접 해 보기: 수를 입력하면 네 자리씩 끊어서 읽어 줘요</label>
+ <input id="rd" inputmode="numeric" autocomplete="off" value="7316428651961006">
+ <div class="groups" id="rdg"></div><div class="out" id="rdo"></div></div>`],
+ ['뛰어 세기',`<p class="big"><b>어느 자리 숫자가 1씩 변하는지</b> 보면 얼마씩 뛰어 세었는지 알 수 있어요.</p>
+ <p>10000씩 뛰어 세기 → 만의 자리 숫자가 1씩 커져요.</p>${CH(['27000','','37000','','47000','','57000'])}
+ <p>10억씩 뛰어 세기 → 십억의 자리 숫자가 1씩 커져요.</p>${CH(['234억','','244억','','254억','','264억'])}
+ <p>100억씩 거꾸로 뛰어 세기 → 백억의 자리 숫자가 1씩 작아져요.</p>${CH(['6600억','','6500억','','6400억','','6300억'])}
+ <div class="tip"><span class="lb">주의: 9 다음</span><br>85000 → 95000 → <b>105000</b>. 만의 자리가 9를 넘으면 십만의 자리로 1이 올라가요.</div>
+ <p><b>10배 한 수</b>는 오른쪽 끝에 0이 하나 더 붙어요.</p>${CH(['700만','10배','7000만','10배','7억','10배','70억','10배','700억'])}
+ <div class="tip"><span class="lb">주의: 단위가 바뀌는 곳</span><br>2500억의 10배는 '25000억'이 아니라 <b>2조 5000억</b>이에요. 네 자리를 넘으면 다음 단위로 넘어가요.</div>`],
+ ['수의 크기 비교',`<p class="big">규칙은 두 가지예요.</p>
+ <ol><li><b>자리 수가 다르면</b> 자리 수가 많은 수가 더 커요.<br><span class="n">152370000(9자리) &gt; 83020000(8자리)</span></li>
+ <li><b>자리 수가 같으면</b> 가장 높은 자리부터 차례로 비교해서, 처음으로 다른 자리의 숫자가 큰 쪽이 더 커요.<br><span class="n">35250000 &lt; 35500000</span> (십만의 자리 2 &lt; 5)</li></ol>
+ <div class="tip"><span class="lb">주의</span><br>앞자리 숫자부터 보면 안 돼요. <b>자리 수를 먼저</b> 세어요.<br><span class="n">5870300 &gt; 48503000</span> ✗ (5 &gt; 4만 봤어요)<br><span class="n">5870300 &lt; 48503000</span> ✓ (7자리 &lt; 8자리)</div>
+ <p><b>수직선</b>에서는 오른쪽에 있을수록 큰 수예요. 8550만 &lt; 9400만 &lt; 1억 750만</p>
+ <div class="deep"><span class="lb">단위가 붙은 큰 수</span><br>단위를 같게 바꿔서 비교해요. 큰 수를 작은 수로 바꾸면 편해요.<br>2678000000 cm = 26780 km, 297800000 cm = 2978 km<br>→ 26780 km &gt; 2978 km 이므로 2678000000 cm가 더 길어요.</div>
+ <div class="tool"><label>직접 해 보기: 두 수를 넣으면 어느 쪽이 큰지, 왜 그런지 알려 줘요</label>
+ <div class="two"><input id="ca" inputmode="numeric" autocomplete="off" value="5870300" aria-label="첫째 수"><input id="cb" inputmode="numeric" autocomplete="off" value="48503000" aria-label="둘째 수"></div>
+ <div class="res" id="cr"></div></div>`],
+ ['한 걸음 더 (최상위 심화)',`<div class="deep"><span class="lb">1. 수직선에서 눈금 한 칸의 크기</span><br>20억과 30억 사이가 5칸이면, 10억 ÷ 5 = 한 칸에 <b>2억</b>이에요.<br>20억에서 2억씩 3번 뛰면 20억 → 22억 → 24억 → <b>26억</b>.</div>
+ <div class="deep"><span class="lb">2. □ 안에 들어갈 수 있는 수</span><br><span class="n">452837519542 &lt; 4528□5273280</span><br>① 두 수 모두 12자리라서 높은 자리부터 비교해요.<br>② 앞의 4528은 같아요. 다음 자리는 3과 □예요.<br>③ □가 3이면 그다음 자리가 7 &gt; 5라서 왼쪽 수가 커져 버려요. 그래서 □는 3보다 커야 해요.<br>→ □ = <b>4, 5, 6, 7, 8, 9</b></div>
+ <div class="deep"><span class="lb">3. 수를 여러 가지 방법으로 나타내기</span><br>31800은 이렇게 모두 만들 수 있어요.<br>• 10000이 3개, 1000이 1개, 100이 8개<br>• 10000이 2개, 1000이 11개, 100이 8개<br>• 1000이 30개, 100이 18개</div>
+ <div class="deep"><span class="lb">4. 조보다 큰 단위</span><br>조(0이 12개) 다음에도 네 자리마다 이름이 있어요.<br>경(0이 16개), 해(20개), 자(24개), 양(28개), 구(32개), 간(36개), 정(40개), 재(44개), 극(48개), 항하사(52개), 아승기(56개), 나유타(60개), 불가사의(64개), 무량대수(68개)</div>`],
+ ['앞뒤로 이어지는 개념',`<p><b>먼저 배운 것:</b> 초2의 세 자리 수, 네 자리 수. 일·십·백·천의 자릿값이 큰 수의 바탕이에요.</p>
+ <p><b>나중에 이어지는 것:</b> 소수의 자릿값. 자릿값 규칙이 소수점 아래로도 이어져요.</p>
+ <div class="ex"><span class="lb">미리 보기</span><br><span class="n">495017.254 = 400000 + 90000 + 5000 + 10 + 7 + 0.2 + 0.05 + 0.004</span><br>읽기: 사십구만 오천십칠 점 이오사 (자연수 부분은 자릿값을 붙여 읽고, 소수 부분은 숫자만 차례로 읽어요)</div>`]
+ ]},
+ i6:{title:'각도',sub:'초등 4-1 · 2단원 · 디딤돌 응용 + 최상위 수학 개념을 합쳐 정리',
+ intro:'각의 크기는 <b>변의 길이가 아니라 두 변이 벌어진 정도</b>로 정해져요. 그 크기를 숫자로 나타낸 것이 <b>각도</b>이고, 단위는 <b>도(°)</b>예요. 각도를 재고, 어림하고, 더하고 빼다 보면 "삼각형의 세 각을 더하면 항상 180°"라는 놀라운 규칙을 만나게 돼요.',
+ cards:[
+ ['각의 크기 비교하기',`<p class="big">각의 크기는 <b>변의 길이와 관계없이</b> 두 변이 <b>벌어진 정도</b>로 비교해요. 두 변이 많이 벌어질수록 큰 각이에요.</p>
+ <div class="tip"><span class="lb">헷갈리기 쉬워요</span><br>변이 길게 그려졌다고 큰 각이 아니에요. 짧은 변으로 그려도 더 많이 벌어졌으면 더 큰 각이에요.</div>
+ <div class="ex"><span class="lb">작은 각으로 재어 보기 (임의 단위)</span><br>똑같은 작은 각이 몇 번 들어가는지 세어 비교할 수 있어요. 가에는 3번, 나에는 2번 들어가면 가가 더 커요.</div>
+ <p>한눈에 비교하기 어려우면 <b>투명 종이</b>에 한 각을 본떠서 다른 각에 겹쳐 보면 돼요.</p>`],
+ ['각도와 1°',`<p class="big"><b>각도</b>는 각의 크기예요. 직각을 똑같이 <b>90으로 나눈 것 중 하나</b>를 <b>1도</b>라 하고 <b>1°</b>라고 써요.</p>
+ <ul><li>직각의 크기 = <b>90°</b></li><li>두 변이 한 직선을 이루면 <b>180°</b> (직각 2개)</li><li>한 바퀴는 <b>360°</b> (직각 4개)</li></ul>`],
+ ['각도기로 각도 재기',`<p class="big">세 단계만 기억해요.</p>
+ <ol><li>각도기의 <b>중심</b>을 각의 <b>꼭짓점</b>에 맞춰요.</li><li>각도기의 <b>밑금</b>을 각의 <b>한 변</b>에 맞춰요.</li><li>각의 다른 변이 가리키는 <b>눈금</b>을 읽어요.</li></ol>
+ <div class="tip"><span class="lb">안쪽 눈금? 바깥쪽 눈금?</span><br>각도기에는 눈금이 두 줄 있어요. 각의 한 변이 <b>0에 맞춰진 쪽 눈금</b>을 읽어요. 안쪽 0에 맞췄으면 안쪽, 바깥쪽 0에 맞췄으면 바깥쪽을 읽어요. 그래서 45°를 135°로 잘못 읽는 실수를 막을 수 있어요.</div>
+ <div class="tool"><label for="ag">직접 해 보기: 막대를 움직여 각을 만들어 보세요</label>
+ <input id="ag" type="range" min="0" max="360" value="50" style="max-width:100%;width:420px;padding:0">
+ <div class="fig" style="min-height:0"><svg id="ags" viewBox="0 0 320 200" style="position:static;width:100%;max-width:420px;height:auto"></svg></div>
+ <div class="res" id="agt"></div></div>`],
+ ['예각과 둔각',`<p class="big"><b>예각</b>: 0°보다 크고 직각보다 <b>작은</b> 각 &nbsp; <b>둔각</b>: 직각보다 <b>크고</b> 180°보다 작은 각</p>
+ ${PV(['','범위','기억하는 법'],[['예각','0° &lt; 예각 &lt; 90°','예(銳)는 "날카로울 예": 뾰족해요'],['직각','= 90°','네모 표시 ∟'],['둔각','90° &lt; 둔각 &lt; 180°','둔(鈍)은 "둔할 둔": 뭉툭해요']])}
+ <div class="tip"><span class="lb">주의</span><br>• 0°, 90°, 180°는 예각도 둔각도 아니에요.<br>• 직각을 4개 이어 붙이면 360°예요. 그래서 180°보다 작은 각을 만들면, 남은 쪽 각은 180°보다 커요. 예: 60°를 만들면 남은 각은 360° − 60° = 300°</div>`],
+ ['각도 어림하기',`<p class="big">어림할 때는 <b>삼각자의 각</b>과 비교해요. 삼각자는 두 종류가 있어요.</p>
+ <ul><li><b>30°, 60°, 90°</b> 삼각자</li><li><b>45°, 45°, 90°</b> 삼각자</li></ul>
+ <div class="ex"><span class="lb">예</span><br>주어진 각이 삼각자의 45°보다 조금 작아 보이면 → 어림한 각도 <b>약 40°</b><br>각도기로 재어 보니 40° → 잘 어림했어요!</div>
+ <p>어림한 각도에는 <b>'약'</b>을 붙여요. 어림한 각도가 잰 각도에 <b>가까울수록</b> 잘 어림한 거예요.</p>`],
+ ['각도의 합과 차',`<p class="big">각도의 합과 차는 <b>자연수의 덧셈, 뺄셈과 똑같이</b> 계산하고 뒤에 °만 붙여요.</p>
+ <div class="ex"><span class="lb">합: 두 각을 이어 붙인 전체</span><br>60° + 40° = 100°</div>
+ <div class="ex"><span class="lb">차: 두 각을 포갰을 때 겹치지 않는 부분</span><br>80° − 20° = 60°</div>
+ <div class="deep"><span class="lb">각도기로 잴 수 없는 큰 각 구하기 (최상위)</span><br>• 180°에 40°를 더 돌린 각 → 180° + 40° = <b>220°</b><br>• 한 바퀴에서 110°를 뺀 각 → 360° − 110° = <b>250°</b></div>`],
+ ['삼각형의 세 각의 크기의 합 = 180°',`<p class="big">삼각형은 모양과 크기가 달라도 <b>세 각을 더하면 항상 180°</b>예요.</p>
+ <ul><li><b>잘라서 확인:</b> 세 꼭짓점을 잘라 한 점에 모아 붙이면 한 직선(180°)이 돼요.</li><li><b>접어서 확인:</b> 세 꼭짓점을 한 점으로 접어 모아도 한 직선이 돼요.</li></ul>
+ <div class="ex"><span class="lb">예</span><br>50° + 80° + 50° = 180°, &nbsp; 60° + 60° + 60° = 180°</div>
+ <p><b>모르는 한 각</b> = 180° − (아는 두 각의 합)</p>`],
+ ['사각형의 네 각의 크기의 합 = 360°',`<p class="big">사각형도 모양과 상관없이 <b>네 각을 더하면 항상 360°</b>예요.</p>
+ <ul><li><b>잘라서 확인:</b> 네 꼭짓점을 한 점에 모아 붙이면 빈틈없이 한 바퀴(360°)를 채워요.</li><li><b>삼각형으로 확인:</b> 대각선 하나로 삼각형 2개가 생기니까 180° × 2 = 360°</li></ul>
+ <p><b>모르는 한 각</b> = 360° − (아는 세 각의 합)</p>
+ <div class="tool"><label>직접 해 보기: 모르는 한 각 구하기</label>
+ <div class="btns" role="group" aria-label="도형 고르기"><button class="btn" id="uk3">삼각형</button><button class="btn o" id="uk4">사각형</button></div>
+ <div class="two" id="ukin" style="margin-top:10px"></div><div class="res" id="ukr"></div></div>`],
+ ['여러 가지 도형의 각의 크기의 합',`<p class="big">변이 많은 도형도 <b>삼각형으로 나누면</b> 각의 합을 구할 수 있어요.</p>
+ ${PV(['도형','한 꼭짓점에서 나눈 삼각형','각의 크기의 합'],[['삼각형','1개','180°'],['사각형','2개','360°'],['변이 5개인 도형','3개','540°'],['변이 6개인 도형','4개','720°']])}
+ <div class="ex"><span class="lb">다른 방법</span><br>도형 안의 한 점에서 꼭짓점마다 선을 그으면 삼각형이 변의 수만큼 생겨요. 가운데에 모인 360°를 빼요.<br>변이 5개: 180° × 5 − 360° = 540° &nbsp; 변이 6개: 180° × 6 − 360° = 720°</div>
+ <div class="deep"><span class="lb">실전 문제</span><br>변이 5개인 도형에서 네 각이 130°, 95°, 90°, 130°이면<br>나머지 한 각 ㉡ = 540° − 445° = 95°<br>㉡과 한 직선을 이루는 ㉠ = 180° − 95° = <b>85°</b></div>
+ <div class="tool"><label for="pg">직접 해 보기: 변의 수를 바꿔 보세요</label>
+ <input id="pg" type="range" min="3" max="10" value="5" style="max-width:100%;width:420px;padding:0">
+ <div class="fig" style="min-height:0"><svg id="pgs" viewBox="0 0 260 240" style="position:static;width:100%;max-width:300px;height:auto"></svg></div>
+ <div class="res" id="pgt"></div></div>`],
+ ['한 걸음 더 (최상위 · 중등 연계)',`<div class="deep"><span class="lb">1. 맞꼭지각</span><br>두 직선이 만나면 각이 4개 생기고, 서로 마주 보는 각을 맞꼭지각이라고 해요. <b>맞꼭지각의 크기는 서로 같아요.</b><br>140°와 한 직선을 이루는 각 → 180° − 140° = 40°, 그 맞은편 각도 40°</div>
+ <div class="deep"><span class="lb">2. 삼각형 분류하기</span><br>각으로: 직각삼각형(한 각이 직각), 예각삼각형(세 각이 모두 예각), 둔각삼각형(한 각이 둔각)<br>변으로: 이등변삼각형(두 변이 같음), 정삼각형(세 변이 모두 같음)</div>
+ <div class="deep"><span class="lb">3. 내각과 외각</span><br>내각은 도형 안쪽의 각, 외각은 한 변을 늘였을 때 바깥에 생기는 각이에요. 한 내각과 그 외각의 합은 180°예요.<br><b>삼각형의 외각 = 이웃하지 않은 두 내각의 합</b>: 40° + 80° = 120°</div>
+ <div class="deep"><span class="lb">4. ■각형의 내각의 합과 정다각형의 한 각</span><br>■각형은 삼각형 (■ − 2)개로 나뉘니까 내각의 합 = <b>180° × (■ − 2)</b><br>예: 10각형 → 180° × 8 = 1440°<br>모든 변의 길이와 각의 크기가 같은 정다각형의 한 내각 = 내각의 합 ÷ 내각의 수<br>정오각형 540° ÷ 5 = 108°, 정육각형 720° ÷ 6 = 120°</div>`],
+ ['앞뒤로 이어지는 개념',`<p><b>먼저 배운 것:</b> 초3 평면도형 (각, 직각)</p>
+ <p><b>나중에 이어지는 것:</b> 초4 삼각형(이등변·정삼각형), 사각형(수직과 평행), 다각형 → 중1 기본 도형(맞꼭지각), 평면도형(다각형의 내각과 외각) → 중2 삼각형의 성질</p>`]
+ ],
+ init(){
+  const ag=document.getElementById('ag'),ags=document.getElementById('ags'),agt=document.getElementById('agt');
+  const cx=160,cy=150,R=110;
+  const pt=(d,r)=>[cx+r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)];
+  let ticks='';for(let d=0;d<=180;d+=10){const [x1,y1]=pt(d,R),[x2,y2]=pt(d,d%30?R-6:R-12),[tx,ty]=pt(d,R+12);ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--mute)"/>`+(d%30?'':`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="10" style="fill:var(--mute)">${d}</text>`)}
+  const drawA=()=>{const d=+ag.value,[ex,ey]=pt(d,R-4),r=36,[ax,ay]=pt(d,r);
+   const arc=d===0?'':d>=360?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" style="stroke:var(--r)" stroke-width="3"/>`:`<path d="M${cx+r} ${cy} A${r} ${r} 0 ${d>180?1:0} 0 ${ax} ${ay}" fill="none" style="stroke:var(--r)" stroke-width="3"/>`;
+   const sq=d===90?`<path d="M${cx+14} ${cy}V${cy-14}H${cx}" fill="none" style="stroke:var(--r)" stroke-width="2"/>`:'';
+   const [lx,ly]=pt(d/2,r+18);
+   ags.innerHTML=`<path d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>${ticks}
+   <line x1="${cx}" y1="${cy}" x2="${cx+R+4}" y2="${cy}" style="stroke:var(--ink)" stroke-width="3" stroke-linecap="round"/>
+   <line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" style="stroke:var(--b)" stroke-width="3" stroke-linecap="round"/>${arc}${sq}
+   <circle cx="${cx}" cy="${cy}" r="4" style="fill:var(--ink)"/>${d>0&&d<360?`<text x="${lx}" y="${ly+5}" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--r)">${d}°</text>`:''}`;
+   const k=d===0?'0°: 두 변이 겹쳐 있어요.':d<90?'예각이에요. (0°보다 크고 직각보다 작아요)':d===90?'직각이에요! (90°)':d<180?'둔각이에요. (직각보다 크고 180°보다 작아요)':d===180?'두 변이 한 직선이에요. 180° = 직각 2개':d<360?`180°보다 큰 각이에요. 각도기로는 바로 못 재고, 360° − ${360-d}° = ${d}° 처럼 구해요.`:'한 바퀴! 360° = 직각 4개';
+   agt.innerHTML=`<b>${d}°</b> → ${k}`};
+  ag.addEventListener('input',drawA);drawA();
+  // 모르는 각
+  let sides=3;const ukin=document.getElementById('ukin'),ukr=document.getElementById('ukr'),b3=document.getElementById('uk3'),b4=document.getElementById('uk4');
+  const ukgo=()=>{const v=[...ukin.querySelectorAll('input')].map(x=>parseFloat(x.value));const tot=sides===3?180:360;
+   if(v.some(x=>isNaN(x)||x<=0)){ukr.textContent='아는 각을 모두 넣어 보세요.';return}
+   const s=v.reduce((a,b)=>a+b,0),r=tot-s;
+   ukr.innerHTML=r>0?`${sides===3?'삼각형':'사각형'}의 각의 합은 ${tot}°<br>모르는 각 = ${tot}° − (${v.join('° + ')}°) = ${tot}° − ${s}° = <b>${r}°</b>`:`아는 각의 합이 ${s}°라서 ${tot}°를 넘어요. 이런 ${sides===3?'삼각형':'사각형'}은 만들 수 없어요.`};
+  const setS=n=>{sides=n;b3.className='btn'+(n===3?'':' o');b4.className='btn'+(n===4?'':' o');
+   const def=n===3?[50,80]:[130,95,90];
+   ukin.innerHTML=def.map((x,i)=>`<input inputmode="decimal" value="${x}" aria-label="아는 각 ${i+1}" style="max-width:120px">`).join('')+'<span>°</span>';
+   ukin.querySelectorAll('input').forEach(x=>x.addEventListener('input',ukgo));ukgo()};
+  b3.onclick=()=>setS(3);b4.onclick=()=>setS(4);setS(3);
+  // 다각형
+  const pg=document.getElementById('pg'),pgs=document.getElementById('pgs'),pgt=document.getElementById('pgt');
+  const drawP=()=>{const n=+pg.value,c=[130,124],r=100;const P=[...Array(n)].map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]});
+   let tri='';for(let i=1;i<n-1;i++)tri+=`<polygon points="${[P[0],P[i],P[i+1]].map(p=>p.join(',')).join(' ')}" style="fill:var(${i%2?'--bb':'--yb'});stroke:var(--b)" stroke-dasharray="${i>1?'4 3':'0'}"/>`;
+   pgs.innerHTML=tri+`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="none" style="stroke:var(--ink)" stroke-width="2.5"/><circle cx="${P[0][0]}" cy="${P[0][1]}" r="5" style="fill:var(--r)"/>`;
+   const S=180*(n-2),one=S/n;const nm={3:'삼각형',4:'사각형'}[n]||`변이 ${n}개인 도형`;
+   pgt.innerHTML=`<b>${nm}</b>: ${n===3?'삼각형 그 자체예요. 삼각형 <b>1개</b>':`한 꼭짓점(빨간 점)에서 선을 그으면 삼각형 <b>${n-2}개</b>`}<br>각의 크기의 합 = 180° × ${n-2} = <b>${S}°</b><br>모든 각이 같다면 한 각 = ${S}° ÷ ${n} = ${Number.isInteger(one)?one+'°':'약 '+one.toFixed(1)+'°'}`};
+  pg.addEventListener('input',drawP);drawP();
+ }}
+
+};
+const DG=['','일','이','삼','사','오','육','칠','팔','구'],PL=['천','백','십',''],UN=['','만','억','조','경','해'];
+const clean=v=>v.replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'').slice(0,24);
+const groups=s=>{const g=[];for(let i=s.length;i>0;i-=4)g.unshift(s.slice(Math.max(0,i-4),i));return g};
+const readKo=s=>{if(!s)return'';if(/^0+$/.test(s))return'영';const g=groups(s),n=g.length,out=[];
+ g.forEach((x,k)=>{const p=x.padStart(4,'0');let t='';for(let i=0;i<4;i++){const d=+p[i];if(!d)continue;t+=(d===1&&PL[i]?'':DG[d])+PL[i]}if(t)out.push(t+UN[n-1-k])});return out.join(' ')};
+const placeName=pos=>{const u=UN[Math.floor(pos/4)],q=['','십','백','천'][pos%4];return (q+u)||'일'};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const noteEl=document.getElementById('note');
+const renderNote=id=>{const N=id&&NOTES[id];if(!N){noteEl.hidden=true;noteEl.innerHTML='';return}
+ noteEl.hidden=false;
+ noteEl.innerHTML=`<div class="nhead"><small>${esc(N.sub)}</small><h2>개념 노트: ${esc(N.title)}</h2><div class="pdfbar" id="pdfbar"><button class="btn" id="pdfb">PDF로 저장</button><span id="pdfm" class="empty" style="font-size:14px" aria-live="polite"></span></div><p class="big">${N.intro}</p>
+ <nav class="toc">${N.cards.map((c,i)=>`<a href="#c${i+1}">${i+1}. ${c[0]}</a>`).join('')}</nav></div>
+ ${N.cards.map((c,i)=>`<article class="card" id="c${i+1}"><h3><b>${i+1}</b>${c[0]}</h3>${c[1]}</article>`).join('')}`;
+ const rd=document.getElementById('rd');
+ if(rd){const go=()=>{const s=clean(rd.value);const g=s?groups(s):[];
+  document.getElementById('rdg').innerHTML=g.map((x,k)=>`<div class="grp"><div>${esc(x)}</div><small>${UN[g.length-1-k]||'일'}</small></div>`).join('');
+  document.getElementById('rdo').textContent=s?readKo(s):'숫자를 입력해 보세요'};rd.addEventListener('input',go);go()}
+ const ca=document.getElementById('ca'),cb=document.getElementById('cb'),cr=document.getElementById('cr');
+ if(ca){const go=()=>{const a=clean(ca.value),b=clean(cb.value);if(!a||!b){cr.textContent='두 수를 모두 입력해 보세요';return}
+  let msg;if(a.length!==b.length){const big=a.length>b.length?a:b,sm=big===a?b:a;msg=`${big} > ${sm}\n자리 수가 달라요: ${big}는 ${big.length}자리, ${sm}는 ${sm.length}자리예요. 자리 수가 많은 쪽이 더 커요.`}
+  else{let i=0;while(i<a.length&&a[i]===b[i])i++;
+   if(i===a.length)msg=`${a} = ${b}\n두 수가 같아요.`;
+   else{const big=a[i]>b[i]?a:b,sm=big===a?b:a,pn=placeName(a.length-1-i);msg=`${big} > ${sm}\n둘 다 ${a.length}자리예요. 높은 자리부터 비교하면 ${pn}의 자리에서 처음 달라지고, ${big[i]} > ${sm[i]}이라서 ${big}가 더 커요.`}}
+  cr.innerHTML=esc(msg).replace('\n','<br>')};ca.addEventListener('input',go);cb.addEventListener('input',go);go()}
+ setupPdf(N);if(N.init)N.init()
+};
+Object.keys(NOTES).forEach(k=>{const el=document.getElementById(k);if(el)el.classList.add('has')});
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
+const pdfLibs=async()=>{if(!window.html2canvas)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');if(!(window.jspdf&&window.jspdf.jsPDF))await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')};
+const makePdf=async(N,msg)=>{
+ await pdfLibs();
+ const root=document.documentElement,oldTheme=root.getAttribute('data-theme');root.setAttribute('data-theme','light');
+ const box=document.createElement('div');box.style.cssText='position:fixed;left:-12000px;top:0;width:760px;background:#fff;color:#1b2230;padding:0';
+ const src=document.getElementById('note');
+ const head=src.querySelector('.nhead').cloneNode(true);head.querySelectorAll('.toc,#pdfbar').forEach(x=>x.remove());
+ const blocks=[head,...[...src.querySelectorAll('.card')].map(c=>{const k=c.cloneNode(true);k.querySelectorAll('.tool').forEach(t=>t.remove());k.style.margin='0 0 14px';return k})];
+ blocks.forEach(b=>box.appendChild(b));document.body.appendChild(box);
+ try{
+  const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'});
+  const PW=210,PH=297,M=12,CW=PW-2*M,CH=PH-2*M-8,k=CW/760;let y=M,first=true;
+  for(let i=0;i<blocks.length;i++){
+   msg(`PDF 만드는 중… (${i+1}/${blocks.length})`);
+   const cv=await window.html2canvas(blocks[i],{scale:2,backgroundColor:'#ffffff',logging:false});
+   let hmm=cv.height/2*k;
+   if(hmm<=CH){if(y+hmm>M+CH&&!first){pdf.addPage();y=M}pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',M,y,CW,hmm);y+=hmm+2;first=false;continue}
+   // 한 쪽보다 긴 블록은 잘라서 넣기
+   const slicePx=Math.floor(CH/k*2);let off=0;
+   while(off<cv.height){if(!first){pdf.addPage();y=M}first=false;
+    const h=Math.min(slicePx,cv.height-off),c=document.createElement('canvas');c.width=cv.width;c.height=h;
+    c.getContext('2d').drawImage(cv,0,off,cv.width,h,0,0,cv.width,h);
+    const hm=h/2*k;pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',M,y,CW,hm);y+=hm+2;off+=h}
+  }
+  const n=pdf.getNumberOfPages();for(let p=1;p<=n;p++){pdf.setPage(p);pdf.setFontSize(9);pdf.setTextColor(140);pdf.text(`${p} / ${n}`,PW/2,PH-7,{align:'center'})}
+  return pdf.output('blob');
+ }finally{box.remove();if(oldTheme===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',oldTheme)}
+};
+// 웹사이트에서는 브라우저의 일반 내려받기로 저장해요
+const setupPdf=N=>{
+ const btn=document.getElementById('pdfb'),m=document.getElementById('pdfm');if(!btn)return;
+ const say=t=>{m.textContent=t};
+ btn.onclick=async()=>{
+  btn.disabled=true;
+  try{const blob=await makePdf(N,say);
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+   a.download=`${N.title.replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim()} 개념노트.pdf`;
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+   say('PDF를 저장했어요. 내려받은 파일을 확인해 보세요.')}
+  catch(e){try{console.error(e)}catch(_){}say(e&&e.message==='load'?'PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요.':'PDF를 저장하지 못했어요.')}
+  finally{btn.disabled=false}};
+};
+let cur=null;
+const li=s=>s.size?'<ul>'+[...s].sort((x,y)=>byId[x].col-byId[y].col).map(x=>`<li><b>${GS[byId[x].col-1]}</b>${name(x)}</li>`).join('')+'</ul>':'<p class="empty">없음</p>';
+const mark=()=>{
+ document.querySelectorAll('.node').forEach(n=>n.classList.remove('sel','rel'));
+ ch.classList.toggle('focus',!!cur);
+ if(!cur){svg.querySelectorAll('path[data-a]').forEach(p=>p.classList.remove('on','off'));
+  info.innerHTML=`<div><h2>개념을 선택하세요</h2><p class="empty">흐름도의 개념 상자를 누르면 이 자리에 선수 개념과 후속 개념이 학년 순으로 정리됩니다.</p></div><div><h3>먼저 알아야 할 개념</h3><p class="empty">—</p></div><div><h3>이어지는 개념</h3><p class="empty">—</p></div>`;renderNote(null);return}
+ const up=walk(cur,inn),dn=walk(cur,out),all=new Set([cur,...up,...dn]);
+ document.getElementById(cur).classList.add('sel');
+ all.forEach(x=>x!==cur&&document.getElementById(x).classList.add('rel'));
+ svg.querySelectorAll('path[data-a]').forEach(p=>{const a=p.dataset.a,b=p.dataset.b;
+  const on=(all.has(a)&&all.has(b))&&((up.has(a)||a===cur)&&(up.has(b)||b===cur)||(dn.has(a)||a===cur)&&(dn.has(b)||b===cur));
+  p.classList.toggle('on',on);p.classList.toggle('off',!on)});
+ info.innerHTML=`<div><h3>${GS[byId[cur].col-1]} · ${dom[byId[cur].d].name.replace('<br>',' ')}</h3><h2>${name(cur)}</h2>${NOTES[cur]?'<p style="margin:10px 0 0"><a href="#note" style="color:var(--b);font-weight:700">↓ 개념 노트 보기</a></p>':'<p class="empty" style="font-size:14px;margin:10px 0 0">이 개념의 노트는 아직 준비 중이에요.</p>'}<button class="clr" id="clr">선택 해제</button></div><div><h3>먼저 알아야 할 개념</h3>${li(up)}</div><div><h3>이어지는 개념</h3>${li(dn)}</div>`;
+ document.getElementById('clr').onclick=()=>{cur=null;mark()};renderNote(cur)};
+
+ch.addEventListener('click',e=>{const n=e.target.closest('.node');if(n){cur=cur===n.id?null:n.id;mark()}else if(cur){cur=null;mark()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){cur=null;mark()}});
+const ro=new ResizeObserver(draw);ro.observe(ch);
+if(document.fonts)document.fonts.ready.then(draw);
+draw();
+}
+</script>
+</body>
+</html>
