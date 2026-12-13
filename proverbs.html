@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>속담 퀴즈 - 우리 아이 공부방</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --accent: #2e9e8f; }
+  body { background: #eaf7f2; }
+  .opts { display: grid; gap: 12px; margin: 18px 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row .btn { flex: 1 1 160px; }
+  .pick.on { background: var(--accent); color: #fff; }
+  .q { text-align: center; padding: 28px 18px; }
+  .q .prov { font: clamp(30px, 7vw, 44px)/1.35 Jua, sans-serif; margin: 6px 0; word-break: keep-all; }
+  .q .mean { font-size: 22px; line-height: 1.6; margin: 8px 0; word-break: keep-all; }
+  .q .ask { color: var(--soft); font-size: 16px; margin: 0; }
+  .choice { text-align: left; line-height: 1.45; padding: 14px 18px; font-size: 19px; background: #fff; border: 3px solid var(--line); word-break: keep-all; }
+  .choice.provc { font: 24px/1.35 Jua, sans-serif; }
+  .choice.ok { border-color: var(--good); background: #e8f8ef; }
+  .choice.no { border-color: var(--bad); background: #fdeced; }
+  .choice:disabled { cursor: default; color: var(--ink); }
+  .bar { height: 12px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 6px 0 4px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .meta { display: flex; justify-content: space-between; color: var(--soft); font-size: 16px; }
+  .explain { margin-top: 4px; padding: 16px 18px; border-radius: 18px; background: #dff3ec; word-break: keep-all; }
+  .explain b { display: block; font: 24px/1.35 Jua, sans-serif; }
+  .cheer { font: 26px Jua, sans-serif; text-align: center; min-height: 34px; margin: 8px 0 0; }
+  .cheer.good { color: var(--good); } .cheer.bad { color: var(--bad); }
+  .result { text-align: center; }
+  .result .score { font: 72px/1 Jua, sans-serif; color: var(--accent); margin: 10px 0; }
+  .stars { font-size: 40px; letter-spacing: 6px; }
+  .wrong { text-align: left; margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .wrong li { background: #fff; border-radius: 14px; padding: 10px 14px; border: 2px solid var(--line); font-size: 16px; word-break: keep-all; }
+  .wrong b { display: block; font: 21px Jua, sans-serif; }
+  .note { color: var(--soft); font-size: 15px; margin: 6px 0 0; }
+  .pop { animation: pop .35s ease; }
+  @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <a href="index.html">← 공부방</a>
+    <span class="me" id="me"></span>
+  </div>
+
+  <!-- 1. 시작 화면 -->
+  <section id="start">
+    <h1>속담 퀴즈 🐸</h1>
+    <p class="lead">옛날 사람들의 지혜가 담긴 말! 한 번에 10문제예요.</p>
+    <div class="card">
+      <h2>어떻게 풀까요?</h2>
+      <div class="row" id="modes">
+        <button class="btn pick on" data-mode="p2m">① 속담 보고 뜻 고르기</button>
+        <button class="btn pick" data-mode="m2p">② 뜻 보고 속담 고르기</button>
+      </div>
+      <h2 style="margin-top:20px">단계</h2>
+      <div class="row" id="levels">
+        <button class="btn pick on" data-level="1">⭐ 쉬움</button>
+        <button class="btn pick" data-level="2">⭐⭐ 어려움</button>
+        <button class="btn pick" data-level="0">모두</button>
+      </div>
+      <div class="row" style="margin-top:24px">
+        <button class="btn go" id="go">시작하기</button>
+        <button class="btn" id="review" hidden>틀린 것 다시 풀기</button>
+      </div>
+      <p class="note" id="best"></p>
+    </div>
+  </section>
+
+  <!-- 2. 문제 화면 -->
+  <section id="quiz" hidden>
+    <div class="meta"><span id="count">1 / 10</span><span id="score">맞힌 개수 0</span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="card q" id="qbox"></div>
+    <div class="opts" id="opts"></div>
+    <p class="cheer" id="cheer" aria-live="polite"></p>
+    <div id="after" hidden>
+      <div class="explain" id="explain"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="say">🔊 소리로 듣기</button>
+        <button class="btn go" id="next">다음 문제 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 결과 화면 -->
+  <section id="result" class="card result" hidden>
+    <h2 id="rtitle">잘했어요!</h2>
+    <div class="stars" id="stars"></div>
+    <div class="score" id="rscore"></div>
+    <ul class="wrong" id="wrongList"></ul>
+    <div class="row" style="margin-top:20px">
+      <button class="btn go" id="again">한 번 더!</button>
+      <button class="btn" id="home">처음으로</button>
+    </div>
+  </section>
+</main>
+
+<script src="proverbs-data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const name = localStorage.getItem("kids-name") || "";
+$("me").textContent = name ? `${name}의 퀴즈` : "";
+
+// 기록은 이 기기 안에만 저장돼요
+const store = {
+  get wrong() { return JSON.parse(localStorage.getItem("proverb-wrong") || "[]"); },
+  set wrong(v) { localStorage.setItem("proverb-wrong", JSON.stringify(v)); },
+  get best() { return +(localStorage.getItem("proverb-best") || 0); },
+  set best(v) { localStorage.setItem("proverb-best", v); },
+};
+
+let mode = "p2m", level = "1";
+let round = [], i = 0, right = 0, missed = [];
+
+function pickGroup(id, key, set) {
+  $(id).addEventListener("click", e => {
+    const b = e.target.closest(".pick"); if (!b) return;
+    $(id).querySelectorAll(".pick").forEach(x => x.classList.toggle("on", x === b));
+    set(b.dataset[key]);
+  });
+}
+pickGroup("modes", "mode", v => mode = v);
+pickGroup("levels", "level", v => level = v);
+
+function shuffle(a) { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+function show(id) { ["start", "quiz", "result"].forEach(s => $(s).hidden = s !== id); scrollTo(0, 0); }
+function el(tag, cls, text) { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; }
+
+function refreshStart() {
+  const w = store.wrong;
+  $("review").hidden = !w.length;
+  $("review").textContent = `틀린 것 다시 풀기 (${w.length})`;
+  $("best").textContent = store.best ? `지금까지 최고 기록: 10문제 중 ${store.best}개` : "";
+}
+
+function begin(list) { round = list; i = 0; right = 0; missed = []; show("quiz"); ask(); }
+$("go").onclick = () => {
+  const pool = PROVERBS.filter(x => level === "0" || String(x[2]) === level);
+  begin(shuffle(pool).slice(0, 10));
+};
+$("review").onclick = () => {
+  const w = store.wrong;
+  begin(shuffle(PROVERBS.filter(x => w.includes(x[0]))).slice(0, 10));
+};
+
+function ask() {
+  const it = round[i];
+  $("count").textContent = `${i + 1} / ${round.length}`;
+  $("score").textContent = `맞힌 개수 ${right}`;
+  $("prog").style.width = (i / round.length * 100) + "%";
+  $("cheer").textContent = ""; $("cheer").className = "cheer";
+  $("after").hidden = true;
+
+  // 틀린 보기 3개: 같은 단계에서 먼저 고르고, 모자라면 전체에서
+  const others = shuffle(PROVERBS.filter(x => x[0] !== it[0]));
+  const same = others.filter(x => x[2] === it[2]);
+  const wrongs = (same.length >= 3 ? same : others).slice(0, 3);
+  const choices = shuffle([it, ...wrongs]);
+
+  const q = $("qbox"); q.innerHTML = ""; q.classList.remove("pop"); void q.offsetWidth; q.classList.add("pop");
+  const opts = $("opts"); opts.innerHTML = "";
+  if (mode === "p2m") {
+    q.append(el("p", "ask", "이 속담의 뜻은 무엇일까요?"), el("div", "prov", it[0]));
+  } else {
+    q.append(el("p", "ask", "이런 뜻을 가진 속담은?"), el("p", "mean", it[1]));
+  }
+  choices.forEach(c => {
+    const b = el("button", "btn choice" + (mode === "m2p" ? " provc" : ""), mode === "p2m" ? c[1] : c[0]);
+    b.dataset.key = c[0];
+    b.onclick = () => answer(b, c, it);
+    opts.append(b);
+  });
+}
+
+const GOOD = ["정답! 👏", "대단해요! 🌟", "속담 박사! 🎉", "맞았어요! 😄", "최고예요! 💯"];
+const BAD = ["아쉬워요, 다음엔 맞힐 수 있어요!", "괜찮아요, 이제 알았잖아요!", "한 번 더 보면 기억나요!"];
+
+function answer(btn, picked, it) {
+  const ok = picked[0] === it[0];
+  document.querySelectorAll(".choice").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.key === it[0]) b.classList.add("ok");
+  });
+  let w = store.wrong;
+  if (ok) {
+    right++; ding(true);
+    $("cheer").textContent = GOOD[Math.floor(Math.random() * GOOD.length)]; $("cheer").className = "cheer good";
+    w = w.filter(x => x !== it[0]);          // 다시 맞히면 틀린 목록에서 빠져요
+  } else {
+    btn.classList.add("no"); ding(false); missed.push(it);
+    $("cheer").textContent = BAD[Math.floor(Math.random() * BAD.length)]; $("cheer").className = "cheer bad";
+    if (!w.includes(it[0])) w.push(it[0]);
+  }
+  store.wrong = w;
+  $("score").textContent = `맞힌 개수 ${right}`;
+  const ex = $("explain"); ex.innerHTML = "";
+  ex.append(el("b", "", it[0]), el("div", "", it[1]));
+  $("after").hidden = false;
+  $("next").textContent = i + 1 < round.length ? "다음 문제 →" : "결과 보기 🎁";
+  $("next").focus();
+}
+
+$("next").onclick = () => { i++; if (i < round.length) ask(); else finish(); };
+$("say").onclick = () => {
+  const it = round[i];
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(`${it[0]}. ${it[1]}`);
+  u.lang = "ko-KR"; u.rate = .9;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith("ko"));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+};
+
+function finish() {
+  $("prog").style.width = "100%";
+  const n = round.length, pct = right / n;
+  if (n === 10 && right > store.best) store.best = right;
+  $("rscore").textContent = `${right} / ${n}`;
+  $("stars").textContent = pct === 1 ? "⭐⭐⭐" : pct >= .7 ? "⭐⭐" : pct >= .4 ? "⭐" : "🌱";
+  $("rtitle").textContent = pct === 1 ? `${name ? name + ", " : ""}만점이에요! 🎉` : pct >= .7 ? "아주 잘했어요!" : "조금만 더 하면 돼요!";
+  const ul = $("wrongList"); ul.innerHTML = "";
+  if (missed.length) {
+    ul.append(el("li", "", "📒 이번에 틀린 속담이에요. 한 번 더 읽어 봐요."));
+    missed.forEach(m => { const li = el("li", "", ""); li.append(el("b", "", m[0]), document.createTextNode(m[1])); ul.append(li); });
+  }
+  show("result");
+  if (pct === 1) ding(true, true);
+}
+$("again").onclick = () => $("go").click();
+$("home").onclick = () => { refreshStart(); show("start"); };
+
+// 맞으면 딩동, 틀리면 낮은 소리
+let ac;
+function ding(ok, party) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = party ? [523, 659, 784, 1047] : ok ? [659, 880] : [220, 196];
+    notes.forEach((f, k) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + k * .12;
+      o.frequency.value = f; o.type = ok ? "sine" : "triangle";
+      g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .3);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .32);
+    });
+  } catch (e) {}
+}
+
+refreshStart();
+</script>
+</body>
+</html>

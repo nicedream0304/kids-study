@@ -4,6 +4,7 @@
 
 - `index.html`: 첫 화면(앱 목록)
 - `idioms.html`, `idioms-data.js`: 사자성어 퀴즈. 성어를 더 넣으려면 `idioms-data.js`에 한 줄을 더 쓰면 돼요.
+- `proverbs.html`, `proverbs-data.js`: 속담 퀴즈 (속담 보고 뜻 고르기 / 뜻 보고 속담 고르기)
 - `english.html`: 영어단어 듣고 쓰기. 단어장은 화면에서 바로 추가·삭제해요.
 - `style.css`: 모든 페이지가 같이 쓰는 모양
 
