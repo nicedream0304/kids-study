@@ -25,6 +25,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex San
 </style>
 </head>
 <body>
+<style>
+.tabs{padding-block:14px 0}
+.tabs .wrap{display:flex;flex-wrap:wrap;gap:8px}
+.tabs a{font-size:15px;font-weight:500;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none}
+.tabs a.home{border-color:transparent;color:var(--mute);padding-inline:6px}
+.tabs a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.tabs a:focus-visible,.nback:focus-visible,.toc button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+#mapv[hidden],#notev[hidden]{display:none}
+.nback{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--b);text-decoration:none;font-size:15px}
+.nback:hover{text-decoration:underline}
+.xl{margin:10px 0 0;font-size:15px}.xl a{color:var(--b);font-weight:700}
+.open{display:inline-flex;align-items:center;margin-top:12px;font-size:15px;font-weight:700;padding:10px 16px;min-height:44px;border-radius:8px;background:var(--b);color:var(--bg);text-decoration:none}
+.open:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+</style>
+<nav class="band tabs" aria-label="흐름도 고르기"><div class="wrap"><a class="home" href="index.html">← 공부방</a><a href="math-map.html">초등 수학</a><a href="#map" aria-current="page">중고등 수학</a></div></nav>
+<div id="mapv">
 
 <style>
 h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 10px;text-wrap:balance;font-weight:700;letter-spacing:-.02em}
@@ -35,7 +51,6 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 10px;text-wrap:ba
 </style>
 <header class="band" style="padding-bottom:12px">
 <div class="wrap">
-<a class="back" href="index.html">← 공부방</a>
 <h1>중고등수학 개념 흐름도</h1>
 <p class="lead">중학교 1학년부터 공통수학 2까지, 개념이 어떤 순서로 쌓이는지 영역별로 정리했습니다. 개념 상자를 누르면 <b>먼저 알아야 할 개념</b>과 <b>이어지는 개념</b>이 함께 표시됩니다.</p>
 <div class="legend">
@@ -43,7 +58,7 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 10px;text-wrap:ba
 <span><i style="background:var(--g)"></i>변화와 관계</span>
 <span><i style="background:var(--r)"></i>도형과 측정</span>
 <span><i style="background:var(--y)"></i>자료와 가능성</span>
-<span><i style="background:var(--y);border-radius:50%"></i>노란 점: 개념 노트가 있는 개념</span>
+<span><i style="background:var(--y);border-radius:50%"></i>노란 점: 누르면 개념 노트가 열려요</span>
 </div>
 </div>
 </header>
@@ -91,6 +106,7 @@ svg.ar path.off{opacity:.1}
 <section class="band" style="padding-top:0">
 <div class="wrap info" id="info"></div>
 </section>
+</div>
 <style>
 .has::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--y);border:2px solid var(--bg)}
 .note{max-width:900px;margin:0 auto}
@@ -99,7 +115,7 @@ svg.ar path.off{opacity:.1}
 .nhead small{color:var(--mute);font-size:14px}
 .nhead h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:4px 0 8px}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
-.toc a{font-size:14px;padding:8px 12px;border-radius:999px;background:var(--bb);color:var(--b);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.toc button{font:inherit;font-size:14px;padding:8px 12px;border:0;cursor:pointer;border-radius:999px;background:var(--bb);color:var(--b);min-height:40px;display:inline-flex;align-items:center}
 .card{border:1.5px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,28px);margin:16px 0;scroll-margin-top:16px}
 .card h3{font-size:21px;line-height:1.3;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
 .card h3 b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--b);color:var(--bg);display:inline-grid;place-items:center;font-size:15px}
@@ -145,7 +161,11 @@ svg.ar path.off{opacity:.1}
 sup{font-size:.7em}
 .pdfbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}.pdfbar[hidden]{display:none}
 </style>
-<section class="band" style="padding-top:0"><div class="note" id="note" hidden></div></section>
+<section class="band" id="notev" hidden style="padding-top:8px"><div class="note">
+<a class="nback" href="#map">← 흐름도로 돌아가기</a>
+<div id="note"></div>
+<p><a class="nback" href="#map">← 흐름도로 돌아가기</a></p>
+</div></section>
 
 
 <script>
@@ -240,7 +260,7 @@ const fmt=f=>f.map(([p,e])=>pw(p,e)).join(' × ');
 const val=f=>f.reduce((a,[p,e])=>a*p**e,1);
 const num=el=>{const v=parseInt(String(el.value).replace(/[^0-9]/g,''),10);return isNaN(v)?0:v};
 const NOTES={
- n1:{title:'소인수분해 · 최대공약수와 최소공배수',sub:'중1 · 1단원 · 개념원리 + 쎈 수학 개념을 합쳐 정리',
+ n1:{title:'소인수분해 · 최대공약수와 최소공배수',sub:'중학교 1학년 · 1단원',
  intro:'모든 자연수는 <b>소수</b>라는 "수의 원자"를 곱해서 만들 수 있어요. 수를 소수의 곱으로 쪼개는 것이 <b>소인수분해</b>이고, 이렇게 쪼개 두면 약수, 최대공약수, 최소공배수를 계산 없이 "보고" 구할 수 있게 됩니다.',
  cards:[
  ['소수와 합성수',`<p class="big"><b>소수</b>: 1보다 큰 자연수 중에서 <b>1과 자기 자신만</b>을 약수로 갖는 수예요. 약수가 딱 <b>2개</b>죠. 예: 2, 3, 5, 7, 11, …</p>
@@ -258,53 +278,53 @@ const NOTES={
  <div class="deep"><span class="lb">외워 두면 편한 제곱수</span><br>11<sup>2</sup>=121, 12<sup>2</sup>=144, 13<sup>2</sup>=169, 14<sup>2</sup>=196, 15<sup>2</sup>=225, 16<sup>2</sup>=256, 17<sup>2</sup>=289, 18<sup>2</sup>=324, 19<sup>2</sup>=361, 20<sup>2</sup>=400</div>`],
  ['인수, 소인수, 소인수분해',`<p class="big">6 = 2 × 3 처럼 a = b × c 일 때, b와 c를 a의 <b>인수</b>라고 해요. 인수는 약수와 같은 말이에요.</p>
  <p class="big">인수 중에서 <b>소수인 것</b>이 <b>소인수</b>예요. (소인수 = 소수 + 인수)</p>
- <div class="ex"><span class="lb">예</span><br>28의 인수(약수): 1, 2, 4, 7, 14, 28 → 이 중 소수는 2와 7 → 28의 소인수는 <b>2, 7</b></div>
+ <div class="ex"><span class="lb">예</span><br>45의 인수(약수): 1, 3, 5, 9, 15, 45 → 이 중 소수는 3과 5 → 45의 소인수는 <b>3, 5</b></div>
  <p class="big"><b>소인수분해</b>: 1보다 큰 자연수를 <b>소인수만의 곱</b>으로 나타내는 것.</p>`],
- ['소인수분해 하는 방법',`<p class="big">나누어떨어지는 소수로 나누고, <b>몫이 소수가 될 때까지</b> 계속 나눠요. 60을 세 가지 방법으로 해 볼게요.</p>
- ${PV(['방법 1: 곱으로 쪼개기','방법 2: 가지치기','방법 3: 나눗셈'],[['60 = 2×30<br>= 2×2×15<br>= 2×2×3×5','60 → 2, 30<br>30 → 2, 15<br>15 → 3, 5<br>(가지 끝이 모두 소수)','2 ) 60<br>2 ) 30<br>3 ) 15<br>&nbsp;&nbsp;&nbsp;&nbsp;5']])}
- <p>결과는 <b>작은 소인수부터</b> 쓰고, 같은 소인수는 <b>거듭제곱</b>으로 묶어요. → <b>60 = 2<sup>2</sup> × 3 × 5</b></p>
+ ['소인수분해 하는 방법',`<p class="big">나누어떨어지는 소수로 나누고, <b>몫이 소수가 될 때까지</b> 계속 나눠요. 84를 세 가지 방법으로 해 볼게요.</p>
+ ${PV(['방법 1: 곱으로 쪼개기','방법 2: 가지치기','방법 3: 나눗셈'],[['84 = 2×42<br>= 2×2×21<br>= 2×2×3×7','84 → 2, 42<br>42 → 2, 21<br>21 → 3, 7<br>(가지 끝이 모두 소수)','2 ) 84<br>2 ) 42<br>3 ) 21<br>&nbsp;&nbsp;&nbsp;&nbsp;7']])}
+ <p>결과는 <b>작은 소인수부터</b> 쓰고, 같은 소인수는 <b>거듭제곱</b>으로 묶어요. → <b>84 = 2<sup>2</sup> × 3 × 7</b></p>
  <div class="tip"><span class="lb">주의</span><br>반드시 <b>소인수만</b>의 곱이어야 해요. 12 = 4 × 3 (✗, 4는 소수가 아님) &nbsp; 12 = 2<sup>2</sup> × 3 (○)</div>
  <div class="ex"><span class="lb">알아 두기</span><br>어떤 방법으로 하든, 곱하는 순서만 빼면 소인수분해 결과는 <b>오직 한 가지</b>예요.</div>
  <div class="tool"><label for="fi">직접 해 보기: 수를 넣으면 소인수분해와 약수를 보여 줘요</label>
- <input id="fi" inputmode="numeric" autocomplete="off" value="60"><div id="fo"></div></div>`],
+ <input id="fi" inputmode="numeric" autocomplete="off" value="84"><div id="fo"></div></div>`],
  ['제곱인 수 만들기',`<p class="big">어떤 자연수의 제곱인 수는, 소인수분해 하면 <b>모든 지수가 짝수</b>예요.</p>
  <div class="ex"><span class="lb">예</span><br>4 = 2<sup>2</sup>, 36 = 6<sup>2</sup> = 2<sup>2</sup>×3<sup>2</sup>, 64 = 8<sup>2</sup> = 2<sup>6</sup></div>
  <p><b>만드는 순서</b>: ① 소인수분해 한다 → ② 지수가 <b>홀수</b>인 소인수를 찾아, 지수가 짝수가 되도록 그 수를 곱하거나 나눈다.</p>
- <div class="deep"><span class="lb">문제: 20에 가장 작은 자연수를 곱해 어떤 수의 제곱을 만들기</span><br>20 = 2<sup>2</sup> × 5 → 5의 지수가 1(홀수)<br>→ 5를 곱하면 2<sup>2</sup> × 5<sup>2</sup> = 100 = 10<sup>2</sup><br>→ 가장 작은 자연수는 <b>5</b>. (곱할 수 있는 수는 5 × (자연수)<sup>2</sup> 꼴: 5, 20, 45, …)<br>나누는 경우: 20 ÷ 5 = 4 = 2<sup>2</sup></div>`],
+ <div class="deep"><span class="lb">문제: 72에 가장 작은 자연수를 곱해 어떤 수의 제곱을 만들기</span><br>72 = 2<sup>3</sup> × 3<sup>2</sup> → 2의 지수가 3(홀수)<br>→ 2를 곱하면 2<sup>4</sup> × 3<sup>2</sup> = 144 = 12<sup>2</sup><br>→ 가장 작은 자연수는 <b>2</b>. (곱할 수 있는 수는 2 × (자연수)<sup>2</sup> 꼴: 2, 8, 18, …)<br>나누는 경우: 72 ÷ 2 = 36 = 6<sup>2</sup></div>`],
  ['소인수분해로 약수 구하기',`<p class="big">A = a<sup>m</sup> × b<sup>n</sup> (a, b는 서로 다른 소수)일 때</p>
  <ul><li><b>A의 약수</b> = (a<sup>m</sup>의 약수) × (b<sup>n</sup>의 약수) 에서 하나씩 골라 곱한 수</li>
  <li><b>약수의 개수</b> = (m+1) × (n+1) ← 각 지수에 1을 더해서 곱해요</li></ul>
- <p>18 = 2 × 3<sup>2</sup> 을 표로 그리면 빠짐없이 찾을 수 있어요.</p>
- ${PV(['×','1','3','3<sup>2</sup>'],[['<b>1</b>','1','3','9'],['<b>2</b>','2','6','18']])}
- <p>18의 약수: 1, 2, 3, 6, 9, 18 → 개수 (1+1) × (2+1) = <b>6개</b></p>
- <div class="ex"><span class="lb">더 해 보기</span><br>• 40 = 2<sup>3</sup>×5 → 약수 1, 2, 4, 5, 8, 10, 20, 40 → (3+1)×(1+1) = 8개<br>• 125 = 5<sup>3</sup> → 약수 1, 5, 25, 125 → 3+1 = 4개<br>• 60 = 2<sup>2</sup>×3×5 → (2+1)×(1+1)×(1+1) = 12개</div>`],
+ <p>20 = 2<sup>2</sup> × 5 를 표로 그리면 빠짐없이 찾을 수 있어요.</p>
+ ${PV(['×','1','5'],[['<b>1</b>','1','5'],['<b>2</b>','2','10'],['<b>2<sup>2</sup></b>','4','20']])}
+ <p>20의 약수: 1, 2, 4, 5, 10, 20 → 개수 (2+1) × (1+1) = <b>6개</b></p>
+ <div class="ex"><span class="lb">더 해 보기</span><br>• 56 = 2<sup>3</sup>×7 → 약수 1, 2, 4, 7, 8, 14, 28, 56 → (3+1)×(1+1) = 8개<br>• 81 = 3<sup>4</sup> → 약수 1, 3, 9, 27, 81 → 4+1 = 5개<br>• 90 = 2×3<sup>2</sup>×5 → (1+1)×(2+1)×(1+1) = 12개</div>`],
  ['공약수와 최대공약수',`<p class="big"><b>공약수</b>: 두 개 이상의 자연수에 <b>공통인 약수</b>. <b>최대공약수</b>: 공약수 중 <b>가장 큰 수</b>.</p>
- <div class="ex"><span class="lb">예</span><br>8의 약수: 1, 2, 4, 8 &nbsp;/&nbsp; 12의 약수: 1, 2, 3, 4, 6, 12<br>→ 공약수 1, 2, 4 → 최대공약수 <b>4</b></div>
- <p><b>성질</b>: 공약수는 모두 <b>최대공약수의 약수</b>예요. (8과 12의 공약수 1, 2, 4 = 4의 약수)</p>
- <p class="big"><b>서로소</b>: 최대공약수가 <b>1</b>인 두 자연수. 예: 2와 3, 9와 10, 5와 8</p>
+ <div class="ex"><span class="lb">예</span><br>12의 약수: 1, 2, 3, 4, 6, 12 &nbsp;/&nbsp; 20의 약수: 1, 2, 4, 5, 10, 20<br>→ 공약수 1, 2, 4 → 최대공약수 <b>4</b></div>
+ <p><b>성질</b>: 공약수는 모두 <b>최대공약수의 약수</b>예요. (12와 20의 공약수 1, 2, 4 = 4의 약수)</p>
+ <p class="big"><b>서로소</b>: 최대공약수가 <b>1</b>인 두 자연수. 예: 4와 9, 7과 10, 8과 15</p>
  <div class="tip"><span class="lb">참고</span><br>• 1은 모든 자연수와 서로소예요.<br>• 서로 다른 두 소수는 항상 서로소예요.<br>• 가장 작은 공약수는 항상 1이라서 '최소공약수'는 따지지 않아요.<br>• 최대공약수를 G.C.D.(Greatest Common Divisor)라고도 써요.</div>`],
  ['최대공약수 구하기',`<p class="big">① 각 수를 소인수분해 → ② <b>공통인 소인수만</b> 곱한다. 지수가 다르면 <b>작은 것</b>을 고른다.</p>
- ${PV(['','2','3','5'],[['18 =','2','3<sup>2</sup>',''],['30 =','2','3','5'],['최대공약수','2','3','']],['2:1','2:2'])}
- <p>18과 30의 최대공약수 = 2 × 3 = <b>6</b> &nbsp;(5는 30에만 있으니 빼요)</p>
- <div class="ex"><span class="lb">세 수도 같은 방법</span><br>12 = 2<sup>2</sup>×3, 18 = 2×3<sup>2</sup>, 42 = 2×3×7 → 최대공약수 2×3 = 6</div>
- <div class="deep"><span class="lb">나눗셈으로 구하기</span><br>2 ) 18 &nbsp;30<br>3 ) &nbsp;9 &nbsp;15<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;3 &nbsp;&nbsp;5 ← 서로소가 되면 멈춤<br>나눈 수를 곱하면 2 × 3 = 6. 꼭 소수가 아니어도 공약수(예: 6)로 나눠도 되고, 큰 수로 나눌수록 빨라요.</div>`],
+ ${PV(['','2','3'],[['24 =','2<sup>3</sup>','3'],['36 =','2<sup>2</sup>','3<sup>2</sup>'],['최대공약수','2<sup>2</sup>','3']],['2:1','2:2'])}
+ <p>24와 36의 최대공약수 = 2<sup>2</sup> × 3 = <b>12</b> &nbsp;(2는 지수가 작은 2<sup>2</sup>, 3은 지수가 작은 3을 골라요)</p>
+ <div class="ex"><span class="lb">세 수도 같은 방법</span><br>20 = 2<sup>2</sup>×5, 30 = 2×3×5, 50 = 2×5<sup>2</sup> → 최대공약수 2×5 = 10</div>
+ <div class="deep"><span class="lb">나눗셈으로 구하기</span><br>2 ) 24 &nbsp;36<br>2 ) 12 &nbsp;18<br>3 ) &nbsp;6 &nbsp;&nbsp;9<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2 &nbsp;&nbsp;3 ← 서로소가 되면 멈춤<br>나눈 수를 곱하면 2 × 2 × 3 = 12. 꼭 소수가 아니어도 공약수(예: 12)로 나눠도 되고, 큰 수로 나눌수록 빨라요.</div>`],
  ['공배수와 최소공배수',`<p class="big"><b>공배수</b>: 두 개 이상의 자연수에 <b>공통인 배수</b>. <b>최소공배수</b>: 공배수 중 <b>가장 작은 수</b>.</p>
- <div class="ex"><span class="lb">예</span><br>3의 배수: 3, 6, 9, <b>12</b>, 15, 18, 21, <b>24</b>, … &nbsp;/&nbsp; 4의 배수: 4, 8, <b>12</b>, 16, 20, <b>24</b>, …<br>→ 공배수 12, 24, … → 최소공배수 <b>12</b></div>
+ <div class="ex"><span class="lb">예</span><br>4의 배수: 4, 8, <b>12</b>, 16, 20, <b>24</b>, … &nbsp;/&nbsp; 6의 배수: 6, <b>12</b>, 18, <b>24</b>, 30, …<br>→ 공배수 12, 24, … → 최소공배수 <b>12</b></div>
  <p><b>성질</b>: 공배수는 모두 <b>최소공배수의 배수</b>예요. (12, 24, 36, … = 12의 배수)</p>
- <p><b>서로소</b>인 두 수의 최소공배수는 <b>두 수의 곱</b>이에요. 3과 4 → 3×4 = 12</p>
+ <p><b>서로소</b>인 두 수의 최소공배수는 <b>두 수의 곱</b>이에요. 5와 7 → 5×7 = 35</p>
  <div class="tip"><span class="lb">참고</span><br>공배수는 끝없이 커지니까 '최대공배수'는 따지지 않아요. 최소공배수를 L.C.M.(Least Common Multiple)이라고도 써요.</div>`],
  ['최소공배수 구하기',`<p class="big">① 각 수를 소인수분해 → ② 공통인 소인수와 <b>공통이 아닌 소인수까지 모두</b> 곱한다. 지수가 다르면 <b>큰 것</b>을 고른다.</p>
- ${PV(['','2','3','5'],[['54 =','2','3<sup>3</sup>',''],['90 =','2','3<sup>2</sup>','5'],['최소공배수','2','3<sup>3</sup>','5']],['2:1','2:2','2:3'])}
- <p>54와 90의 최소공배수 = 2 × 3<sup>3</sup> × 5 = <b>270</b></p>
- <div class="deep"><span class="lb">나눗셈으로 구하기 (세 수)</span><br>2 ) 12 &nbsp;24 &nbsp;30<br>3 ) &nbsp;6 &nbsp;12 &nbsp;15<br>2 ) &nbsp;2 &nbsp;&nbsp;4 &nbsp;&nbsp;5 ← 5는 안 나눠지니 그대로 내려요<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 &nbsp;&nbsp;2 &nbsp;&nbsp;5<br>세 수의 공약수가 없으면 <b>두 수만</b> 나눠도 돼요. 어떤 두 수를 골라도 서로소가 될 때까지 나누고, <b>나눈 수와 마지막 몫을 모두</b> 곱해요: 2×3×2×1×2×5 = <b>120</b></div>`],
+ ${PV(['','2','3','5'],[['40 =','2<sup>3</sup>','','5'],['60 =','2<sup>2</sup>','3','5'],['최소공배수','2<sup>3</sup>','3','5']],['2:1','2:2','2:3'])}
+ <p>40과 60의 최소공배수 = 2<sup>3</sup> × 3 × 5 = <b>120</b></p>
+ <div class="deep"><span class="lb">나눗셈으로 구하기 (세 수)</span><br>2 ) &nbsp;8 &nbsp;12 &nbsp;18<br>2 ) &nbsp;4 &nbsp;&nbsp;6 &nbsp;&nbsp;9 ← 9는 안 나눠지니 그대로 내려요<br>3 ) &nbsp;2 &nbsp;&nbsp;3 &nbsp;&nbsp;9 ← 2는 안 나눠지니 그대로 내려요<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2 &nbsp;&nbsp;1 &nbsp;&nbsp;3<br>세 수의 공약수가 없으면 <b>두 수만</b> 나눠도 돼요. 어떤 두 수를 골라도 서로소가 될 때까지 나누고, <b>나눈 수와 마지막 몫을 모두</b> 곱해요: 2×2×3×2×1×3 = <b>72</b></div>`],
  ['최대공약수와 최소공배수의 관계',`<p class="big">두 수 A, B의 최대공약수를 G, 최소공배수를 L이라 하고 A = a × G, B = b × G (a, b는 서로소)라 하면</p>
  <ul><li><b>L = a × b × G</b></li><li><b>A × B = G × L</b> → (두 수의 곱) = (최대공약수) × (최소공배수)</li></ul>
- <div class="ex"><span class="lb">확인</span><br>18과 30: G = 6, 18 = 3×6, 30 = 5×6 → L = 3×5×6 = 90<br>18 × 30 = 540, &nbsp;6 × 90 = 540 ✓</div>
+ <div class="ex"><span class="lb">확인</span><br>24와 36: G = 12, 24 = 2×12, 36 = 3×12 → L = 2×3×12 = 72<br>24 × 36 = 864, &nbsp;12 × 72 = 864 ✓</div>
  <div class="tool"><label>직접 해 보기: 두세 수의 최대공약수와 최소공배수</label>
- <div class="two"><input id="ga" inputmode="numeric" value="18" aria-label="첫째 수"><input id="gb" inputmode="numeric" value="30" aria-label="둘째 수"><input id="gc" inputmode="numeric" value="" placeholder="셋째 수 (선택)" aria-label="셋째 수"></div>
+ <div class="two"><input id="ga" inputmode="numeric" value="24" aria-label="첫째 수"><input id="gb" inputmode="numeric" value="36" aria-label="둘째 수"><input id="gc" inputmode="numeric" value="" placeholder="셋째 수 (선택)" aria-label="셋째 수"></div>
  <div id="go"></div></div>`],
  ['한눈에 비교 · 이어지는 개념',`${PV(['','최대공약수','최소공배수'],[['고르는 소인수','공통인 것만','공통인 것 + 공통이 아닌 것 모두'],['지수가 다르면','작은 것','큰 것'],['성질','공약수는 최대공약수의 약수','공배수는 최소공배수의 배수'],['나눗셈 방법','나눈 수만 곱함','나눈 수 × 마지막 몫']])}
- <p><b>먼저 배운 것:</b> 초5 약수와 배수, 약분과 통분</p>
+ <p><b>먼저 배운 것:</b> <a href="math-map.html#map-q2" style="color:var(--b);font-weight:700">초5 약수와 배수, 약분과 통분 (초등 흐름도) →</a></p>
  <p><b>이어지는 것:</b> 거듭제곱 → 중2 지수법칙, 인수로 쪼개는 생각 → 중3 다항식의 인수분해</p>`]
  ],
  init(){
@@ -354,10 +374,12 @@ const NOTES={
  }}
 };
 const noteEl=document.getElementById('note');
-const renderNote=id=>{const N=id&&NOTES[id];if(!N){noteEl.hidden=true;noteEl.innerHTML='';return}
- noteEl.hidden=false;
+const SL={n1:'prime-factorization'},BY=Object.fromEntries(Object.entries(SL).map(([k,v])=>[v,k]));
+const XL={n1:{t:'초등 흐름도에서 먼저 배워요: 초5 약수와 배수, 약분과 통분',u:'math-map.html#map-q2',pre:true},a3:{t:'초등 흐름도에서 먼저 배워요: 초6 비와 비율, 비례식과 비례배분',u:'math-map.html#map-a5',pre:true}};
+const xlink=x=>`<p class="xl"><a href="${x.u}">${x.t} →</a></p>`;
+const renderNote=id=>{const N=id&&NOTES[id];if(!N){noteEl.innerHTML='';return}
  noteEl.innerHTML=`<div class="nhead"><small>${esc(N.sub)}</small><h2>개념 노트: ${esc(N.title)}</h2><div class="pdfbar" id="pdfbar"><button class="btn" id="pdfb">PDF로 저장</button><span id="pdfm" class="empty" style="font-size:14px" aria-live="polite"></span></div><p class="big">${N.intro}</p>
- <nav class="toc">${N.cards.map((c,i)=>`<a href="#c${i+1}">${i+1}. ${c[0]}</a>`).join('')}</nav></div>
+ <nav class="toc">${N.cards.map((c,i)=>`<button type="button" data-go="c${i+1}">${i+1}. ${c[0]}</button>`).join('')}</nav></div>
  ${N.cards.map((c,i)=>`<article class="card" id="c${i+1}"><h3><b>${i+1}</b>${c[0]}</h3>${c[1]}</article>`).join('')}`;
  setupPdf(N);if(N.init)N.init()};
 Object.keys(NOTES).forEach(k=>{const el=document.getElementById(k);if(el)el.classList.add('has')});
@@ -410,21 +432,30 @@ const mark=()=>{
  document.querySelectorAll('.node').forEach(n=>n.classList.remove('sel','rel'));
  ch.classList.toggle('focus',!!cur);
  if(!cur){svg.querySelectorAll('path[data-a]').forEach(p=>p.classList.remove('on','off'));
-  info.innerHTML=`<div><h2>개념을 선택하세요</h2><p class="empty">흐름도의 개념 상자를 누르면 이 자리에 선수 개념과 후속 개념이 학년 순으로 정리됩니다.</p></div><div><h3>먼저 알아야 할 개념</h3><p class="empty">—</p></div><div><h3>이어지는 개념</h3><p class="empty">—</p></div>`;renderNote(null);return}
+  info.innerHTML=`<div><h2>개념을 선택하세요</h2><p class="empty">흐름도의 개념 상자를 누르면 이 자리에 선수 개념과 후속 개념이 학년 순으로 정리됩니다.</p></div><div><h3>먼저 알아야 할 개념</h3><p class="empty">—</p></div><div><h3>이어지는 개념</h3><p class="empty">—</p></div>`;return}
  const up=walk(cur,inn),dn=walk(cur,out),all=new Set([cur,...up,...dn]);
  document.getElementById(cur).classList.add('sel');
  all.forEach(x=>x!==cur&&document.getElementById(x).classList.add('rel'));
  svg.querySelectorAll('path[data-a]').forEach(p=>{const a=p.dataset.a,b=p.dataset.b;
   const on=(all.has(a)&&all.has(b))&&((up.has(a)||a===cur)&&(up.has(b)||b===cur)||(dn.has(a)||a===cur)&&(dn.has(b)||b===cur));
   p.classList.toggle('on',on);p.classList.toggle('off',!on)});
- info.innerHTML=`<div><h3>${GS[byId[cur].col-1]} · ${dom[byId[cur].d].name.replace('<br>',' ')}</h3><h2>${name(cur)}</h2>${NOTES[cur]?'<p style="margin:10px 0 0"><a href="#note" style="color:var(--b);font-weight:700">↓ 개념 노트 보기</a></p>':'<p class="empty" style="font-size:14px;margin:10px 0 0">이 개념의 노트는 아직 준비 중이에요.</p>'}<button class="clr" id="clr">선택 해제</button></div><div><h3>먼저 알아야 할 개념</h3>${li(up)}</div><div><h3>이어지는 개념</h3>${li(dn)}</div>`;
- document.getElementById('clr').onclick=()=>{cur=null;mark()};renderNote(cur)};
+ info.innerHTML=`<div><h3>${GS[byId[cur].col-1]} · ${dom[byId[cur].d].name.replace('<br>',' ')}</h3><h2>${name(cur)}</h2>${NOTES[cur]?`<a class="open" href="#note-${SL[cur]}">개념 노트 열기 →</a>`:'<p class="empty" style="font-size:14px;margin:10px 0 0">이 개념의 노트는 아직 준비 중이에요.</p>'}<button class="clr" id="clr">선택 해제</button></div><div><h3>먼저 알아야 할 개념</h3>${li(up)}${XL[cur]&&XL[cur].pre?xlink(XL[cur]):''}</div><div><h3>이어지는 개념</h3>${li(dn)}${XL[cur]&&!XL[cur].pre?xlink(XL[cur]):''}</div>`;
+ document.getElementById('clr').onclick=()=>{cur=null;mark()}};
 
-ch.addEventListener('click',e=>{const n=e.target.closest('.node');if(n){cur=cur===n.id?null:n.id;mark()}else if(cur){cur=null;mark()}});
+ch.addEventListener('click',e=>{const n=e.target.closest('.node');if(n){if(NOTES[n.id]){location.hash='note-'+SL[n.id];return}cur=cur===n.id?null:n.id;mark()}else if(cur){cur=null;mark()}});
+noteEl.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({block:'start'})}});
+const mapv=document.getElementById('mapv'),notev=document.getElementById('notev');
+const route=()=>{const h=decodeURIComponent(location.hash.slice(1));
+ const nid=h.startsWith('note-')?BY[h.slice(5)]:null;
+ if(nid){mapv.hidden=true;notev.hidden=false;renderNote(nid);document.querySelectorAll('.nback').forEach(a=>a.href='#map-'+nid);window.scrollTo(0,0);return}
+ notev.hidden=true;noteEl.innerHTML='';mapv.hidden=false;
+ const m=h.startsWith('map-')?h.slice(4):'';cur=byId[m]?m:null;draw();
+ if(cur)document.getElementById(cur).scrollIntoView({block:'center',inline:'center'})};
+addEventListener('hashchange',route);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){cur=null;mark()}});
 const ro=new ResizeObserver(draw);ro.observe(ch);
 if(document.fonts)document.fonts.ready.then(draw);
-draw();
+route();
 }
 </script>
 </body>

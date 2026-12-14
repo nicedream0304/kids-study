@@ -25,6 +25,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex San
 </style>
 </head>
 <body>
+<style>
+.tabs{padding-block:14px 0}
+.tabs .wrap{display:flex;flex-wrap:wrap;gap:8px}
+.tabs a{font-size:15px;font-weight:500;padding:10px 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none}
+.tabs a.home{border-color:transparent;color:var(--mute);padding-inline:6px}
+.tabs a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+.tabs a:focus-visible,.nback:focus-visible,.toc button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+#mapv[hidden],#notev[hidden]{display:none}
+.nback{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--b);text-decoration:none;font-size:15px}
+.nback:hover{text-decoration:underline}
+.xl{margin:10px 0 0;font-size:15px}.xl a{color:var(--b);font-weight:700}
+.open{display:inline-flex;align-items:center;margin-top:12px;font-size:15px;font-weight:700;padding:10px 16px;min-height:44px;border-radius:8px;background:var(--b);color:var(--bg);text-decoration:none}
+.open:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+</style>
+<nav class="band tabs" aria-label="흐름도 고르기"><div class="wrap"><a class="home" href="index.html">← 공부방</a><a href="#map" aria-current="page">초등 수학</a><a href="math-map-middle.html">중고등 수학</a></div></nav>
+<div id="mapv">
 
 <style>
 h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 10px;text-wrap:balance;font-weight:700;letter-spacing:-.02em}
@@ -35,7 +51,6 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 10px;text-wrap:ba
 </style>
 <header class="band" style="padding-bottom:12px">
 <div class="wrap">
-<a class="back" href="index.html">← 공부방</a>
 <h1>초등수학 개념 흐름도</h1>
 <p class="lead">초등 2학년부터 6학년까지, 개념이 어떤 순서로 쌓이는지 영역별로 정리했습니다. 개념 상자를 누르면 <b>먼저 알아야 할 개념</b>과 <b>이어지는 개념</b>이 함께 표시됩니다.</p>
 <div class="legend">
@@ -43,7 +58,7 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 10px;text-wrap:ba
 <span><i style="background:var(--g)"></i>변화와 관계</span>
 <span><i style="background:var(--r)"></i>도형과 측정</span>
 <span><i style="background:var(--y)"></i>자료와 가능성</span>
-<span><i style="background:var(--y);border-radius:50%"></i>노란 점: 개념 노트가 있는 개념</span>
+<span><i style="background:var(--y);border-radius:50%"></i>노란 점: 누르면 개념 노트가 열려요</span>
 </div>
 </div>
 </header>
@@ -91,6 +106,7 @@ svg.ar path.off{opacity:.1}
 <section class="band" style="padding-top:0">
 <div class="wrap info" id="info"></div>
 </section>
+</div>
 <style>
 .has::after{content:"";position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--y);border:2px solid var(--bg)}
 .note{max-width:900px;margin:0 auto}
@@ -99,7 +115,7 @@ svg.ar path.off{opacity:.1}
 .nhead small{color:var(--mute);font-size:14px}
 .nhead h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:4px 0 8px}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
-.toc a{font-size:14px;padding:8px 12px;border-radius:999px;background:var(--bb);color:var(--b);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.toc button{font:inherit;font-size:14px;padding:8px 12px;border:0;cursor:pointer;border-radius:999px;background:var(--bb);color:var(--b);min-height:40px;display:inline-flex;align-items:center}
 .card{border:1.5px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,28px);margin:16px 0;scroll-margin-top:16px}
 .card h3{font-size:21px;line-height:1.3;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
 .card h3 b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--b);color:var(--bg);display:inline-grid;place-items:center;font-size:15px}
@@ -135,7 +151,11 @@ svg.ar path.off{opacity:.1}
 input[type=range]{accent-color:var(--b);min-height:32px}
 .pdfbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}.pdfbar[hidden]{display:none}
 </style>
-<section class="band" style="padding-top:0"><div class="note" id="note" hidden></div></section>
+<section class="band" id="notev" hidden style="padding-top:8px"><div class="note">
+<a class="nback" href="#map">← 흐름도로 돌아가기</a>
+<div id="note"></div>
+<p><a class="nback" href="#map">← 흐름도로 돌아가기</a></p>
+</div></section>
 
 
 <script>
@@ -244,7 +264,7 @@ const draw=()=>{
 const PV=(h,rows,hl=[])=>`<div class="scroll"><table class="pv"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map((r,ri)=>`<tr>${r.map((c,ci)=>`<td${hl.includes(ri+':'+ci)?' class="hl"':''}>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const CH=a=>`<div class="chain">${a.map((x,i)=>i%2?`<i>${x}</i>`:`<span>${x}</span>`).join('')}</div>`;
 const NOTES={
- p1:{title:'큰 수',sub:'초등 4-1 · 1단원 · 디딤돌 응용 + 최상위 수학 개념을 합쳐 정리',
+ p1:{title:'큰 수',sub:'초등 4학년 1학기 · 1단원',
  intro:'우리가 아는 가장 큰 단위는 천(1000)이었지요. 1000이 10개 모이면 새 이름 <b>만</b>이 생기고, 그다음부터는 <b>네 자리마다</b> 만 → 억 → 조로 이름이 바뀝니다. 이 규칙 하나만 알면 아무리 큰 수도 읽고, 쓰고, 비교할 수 있어요.',
  cards:[
  ['만 알아보기',`<p class="big">1000이 10개 모이면 <b>10000</b>이 됩니다. <b>1만</b>이라고도 쓰고, <b>만</b> 또는 <b>일만</b>이라고 읽어요.</p>
@@ -253,55 +273,55 @@ const NOTES={
  <p>10000은 이렇게 여러 방법으로 말할 수 있어요.</p>
  <ul><li>9000보다 1000만큼 더 큰 수</li><li>9900보다 100만큼 더 큰 수</li><li>9990보다 10만큼 더 큰 수</li><li>9999보다 1만큼 더 큰 수</li></ul>
  <div class="ex"><span class="lb">몇만</span><br>10000이 2개 → 20000(이만), 3개 → 30000(삼만), 4개 → 40000(사만)</div>`],
- ['다섯 자리 수와 자릿값',`<p class="big">10000이 5개, 1000이 7개, 100이 5개, 10이 2개, 1이 4개인 수는 <b>57524</b>이고, <b>오만 칠천오백이십사</b>라고 읽어요.</p>
- ${PV(['','만의 자리','천의 자리','백의 자리','십의 자리','일의 자리'],[['숫자','5','7','5','2','4'],['나타내는 값','50000','7000','500','20','4']],['0:1','1:1','0:3','1:3'])}
- <p><span class="n">57524 = 50000 + 7000 + 500 + 20 + 4</span></p>
- <p>숫자 <b>5</b>가 두 번 나오지만, 만의 자리에서는 <b>50000</b>, 백의 자리에서는 <b>500</b>을 나타내요. <b>같은 숫자라도 자리에 따라 나타내는 값이 달라요.</b></p>
- <div class="tip"><span class="lb">주의</span><br>• 숫자가 0인 자리는 읽지 않아요. 50316 → 오만 삼백십육<br>• 하지만 쓸 때는 읽지 않은 자리에 <b>0을 꼭</b> 써요. 칠만 삼천이십일 → 73021<br>• 숫자가 1이면 자릿값만 읽어요. 16 → '일십육'이 아니라 '십육'</div>`],
+ ['다섯 자리 수와 자릿값',`<p class="big">10000이 3개, 1000이 8개, 100이 3개, 10이 6개, 1이 2개인 수는 <b>38362</b>이고, <b>삼만 팔천삼백육십이</b>라고 읽어요.</p>
+ ${PV(['','만의 자리','천의 자리','백의 자리','십의 자리','일의 자리'],[['숫자','3','8','3','6','2'],['나타내는 값','30000','8000','300','60','2']],['0:1','1:1','0:3','1:3'])}
+ <p><span class="n">38362 = 30000 + 8000 + 300 + 60 + 2</span></p>
+ <p>숫자 <b>3</b>이 두 번 나오지만, 만의 자리에서는 <b>30000</b>, 백의 자리에서는 <b>300</b>을 나타내요. <b>같은 숫자라도 자리에 따라 나타내는 값이 달라요.</b></p>
+ <div class="tip"><span class="lb">주의</span><br>• 숫자가 0인 자리는 읽지 않아요. 40208 → 사만 이백팔<br>• 하지만 쓸 때는 읽지 않은 자리에 <b>0을 꼭</b> 써요. 육만 오천사십 → 65040<br>• 숫자가 1이면 자릿값만 읽어요. 16 → '일십육'이 아니라 '십육'</div>`],
  ['십만, 백만, 천만',`<p class="big">만이 10개면 <b>십만</b>, 100개면 <b>백만</b>, 1000개면 <b>천만</b>이에요. 한 자리 올라갈 때마다 10배가 돼요.</p>
  ${PV(['','쓰기','읽기'],[['10000이 10개인 수','100000 또는 10만','십만'],['10000이 100개인 수','1000000 또는 100만','백만'],['10000이 1000개인 수','10000000 또는 1000만','천만']])}
- <div class="ex"><span class="lb">예</span><br>10000이 2754개인 수 → <b>27540000</b> 또는 <b>2754만</b> → 이천칠백오십사만<br>뒤에서부터 네 자리마다 선을 그으면 <span class="n">2754 | 0000</span> 처럼 읽기 쉬워져요.</div>`],
+ <div class="ex"><span class="lb">예</span><br>10000이 4618개인 수 → <b>46180000</b> 또는 <b>4618만</b> → 사천육백십팔만<br>뒤에서부터 네 자리마다 선을 그으면 <span class="n">4618 | 0000</span> 처럼 읽기 쉬워져요.</div>`],
  ['억',`<p class="big">1000만이 10개인 수는 <b>100000000</b>(0이 8개), <b>1억</b>이라고 쓰고 <b>억</b> 또는 <b>일억</b>이라고 읽어요.</p>
- <div class="ex"><span class="lb">예</span><br>1억이 8317개인 수 → <b>8317억</b> = 831700000000 → 팔천삼백십칠억</div>
- ${PV(['천','백','십','일','천','백','십','일','천','백','십','일'],[['8','3','1','7','0','0','0','0','0','0','0','0'],['','','','억','','','','만','','','','일']])}
+ <div class="ex"><span class="lb">예</span><br>1억이 5209개인 수 → <b>5209억</b> = 520900000000 → 오천이백구억</div>
+ ${PV(['천','백','십','일','천','백','십','일','천','백','십','일'],[['5','2','0','9','0','0','0','0','0','0','0','0'],['','','','억','','','','만','','','','일']])}
  <div class="deep"><span class="lb">궁금해요: '만만'은 없나요?</span><br>네 자리마다 단위가 바뀌어요. 만, 십만, 백만, 천만 다음에는 '만만'이 아니라 <b>억</b>이 와요.</div>`],
  ['조',`<p class="big">1000억이 10개인 수는 <b>1000000000000</b>(0이 12개), <b>1조</b>라고 쓰고 <b>조</b> 또는 <b>일조</b>라고 읽어요.</p>
  ${CH(['1만','10000배','1억','10000배','1조'])}
- <div class="ex"><span class="lb">예</span><br>1조가 2905개인 수 → <b>2905조</b> → 이천구백오조</div>
+ <div class="ex"><span class="lb">예</span><br>1조가 1730개인 수 → <b>1730조</b> → 천칠백삼십조</div>
  <p>억, 십억, 백억, 천억 다음에는 '만억'이 아니라 <b>조</b>가 와요.</p>`],
  ['큰 수 읽고 쓰기 (총정리)',`<p class="big">큰 수를 읽는 방법은 딱 두 단계예요.</p>
  <ol><li><b>일의 자리부터 네 자리씩</b> 끊어요.</li><li><b>왼쪽부터</b> 조, 억, 만을 붙여 읽어요.</li></ol>
- <div class="ex"><span class="lb">예 1</span><br><span class="n">7316 | 4286 | 5196 | 1006</span><br>→ 7316조 4286억 5196만 1006<br>→ 칠천삼백십육조 사천이백팔십육억 오천백구십육만 천육</div>
- <div class="ex"><span class="lb">예 2</span><br><span class="n">58 | 2736 | 0013 | 0000</span><br>→ 58조 2736억 13만 → 오십팔조 이천칠백삼십육억 십삼만</div>
+ <div class="ex"><span class="lb">예 1</span><br><span class="n">4205 | 3817 | 0962 | 5140</span><br>→ 4205조 3817억 962만 5140<br>→ 사천이백오조 삼천팔백십칠억 구백육십이만 오천백사십</div>
+ <div class="ex"><span class="lb">예 2</span><br><span class="n">31 | 0508 | 2700 | 0000</span><br>→ 31조 508억 2700만 → 삼십일조 오백팔억 이천칠백만</div>
  <p>반대로 수로 쓸 때는, 읽지 않은 자리를 <b>0으로 채워 네 자리씩</b> 맞춰요.</p>
  <div class="tool"><label for="rd">직접 해 보기: 수를 입력하면 네 자리씩 끊어서 읽어 줘요</label>
- <input id="rd" inputmode="numeric" autocomplete="off" value="7316428651961006">
+ <input id="rd" inputmode="numeric" autocomplete="off" value="4205381709625140">
  <div class="groups" id="rdg"></div><div class="out" id="rdo"></div></div>`],
  ['뛰어 세기',`<p class="big"><b>어느 자리 숫자가 1씩 변하는지</b> 보면 얼마씩 뛰어 세었는지 알 수 있어요.</p>
- <p>10000씩 뛰어 세기 → 만의 자리 숫자가 1씩 커져요.</p>${CH(['27000','','37000','','47000','','57000'])}
- <p>10억씩 뛰어 세기 → 십억의 자리 숫자가 1씩 커져요.</p>${CH(['234억','','244억','','254억','','264억'])}
- <p>100억씩 거꾸로 뛰어 세기 → 백억의 자리 숫자가 1씩 작아져요.</p>${CH(['6600억','','6500억','','6400억','','6300억'])}
- <div class="tip"><span class="lb">주의: 9 다음</span><br>85000 → 95000 → <b>105000</b>. 만의 자리가 9를 넘으면 십만의 자리로 1이 올라가요.</div>
- <p><b>10배 한 수</b>는 오른쪽 끝에 0이 하나 더 붙어요.</p>${CH(['700만','10배','7000만','10배','7억','10배','70억','10배','700억'])}
- <div class="tip"><span class="lb">주의: 단위가 바뀌는 곳</span><br>2500억의 10배는 '25000억'이 아니라 <b>2조 5000억</b>이에요. 네 자리를 넘으면 다음 단위로 넘어가요.</div>`],
+ <p>10000씩 뛰어 세기 → 만의 자리 숫자가 1씩 커져요.</p>${CH(['43000','','53000','','63000','','73000'])}
+ <p>10억씩 뛰어 세기 → 십억의 자리 숫자가 1씩 커져요.</p>${CH(['512억','','522억','','532억','','542억'])}
+ <p>100억씩 거꾸로 뛰어 세기 → 백억의 자리 숫자가 1씩 작아져요.</p>${CH(['3900억','','3800억','','3700억','','3600억'])}
+ <div class="tip"><span class="lb">주의: 9 다음</span><br>86000 → 96000 → <b>106000</b>. 만의 자리가 9를 넘으면 십만의 자리로 1이 올라가요.</div>
+ <p><b>10배 한 수</b>는 오른쪽 끝에 0이 하나 더 붙어요.</p>${CH(['300만','10배','3000만','10배','3억','10배','30억','10배','300억'])}
+ <div class="tip"><span class="lb">주의: 단위가 바뀌는 곳</span><br>4600억의 10배는 '46000억'이 아니라 <b>4조 6000억</b>이에요. 네 자리를 넘으면 다음 단위로 넘어가요.</div>`],
  ['수의 크기 비교',`<p class="big">규칙은 두 가지예요.</p>
- <ol><li><b>자리 수가 다르면</b> 자리 수가 많은 수가 더 커요.<br><span class="n">152370000(9자리) &gt; 83020000(8자리)</span></li>
- <li><b>자리 수가 같으면</b> 가장 높은 자리부터 차례로 비교해서, 처음으로 다른 자리의 숫자가 큰 쪽이 더 커요.<br><span class="n">35250000 &lt; 35500000</span> (십만의 자리 2 &lt; 5)</li></ol>
- <div class="tip"><span class="lb">주의</span><br>앞자리 숫자부터 보면 안 돼요. <b>자리 수를 먼저</b> 세어요.<br><span class="n">5870300 &gt; 48503000</span> ✗ (5 &gt; 4만 봤어요)<br><span class="n">5870300 &lt; 48503000</span> ✓ (7자리 &lt; 8자리)</div>
- <p><b>수직선</b>에서는 오른쪽에 있을수록 큰 수예요. 8550만 &lt; 9400만 &lt; 1억 750만</p>
- <div class="deep"><span class="lb">단위가 붙은 큰 수</span><br>단위를 같게 바꿔서 비교해요. 큰 수를 작은 수로 바꾸면 편해요.<br>2678000000 cm = 26780 km, 297800000 cm = 2978 km<br>→ 26780 km &gt; 2978 km 이므로 2678000000 cm가 더 길어요.</div>
+ <ol><li><b>자리 수가 다르면</b> 자리 수가 많은 수가 더 커요.<br><span class="n">204150000(9자리) &gt; 98760000(8자리)</span></li>
+ <li><b>자리 수가 같으면</b> 가장 높은 자리부터 차례로 비교해서, 처음으로 다른 자리의 숫자가 큰 쪽이 더 커요.<br><span class="n">61470000 &lt; 61820000</span> (십만의 자리 4 &lt; 8)</li></ol>
+ <div class="tip"><span class="lb">주의</span><br>앞자리 숫자부터 보면 안 돼요. <b>자리 수를 먼저</b> 세어요.<br><span class="n">9120500 &gt; 31407000</span> ✗ (9 &gt; 3만 봤어요)<br><span class="n">9120500 &lt; 31407000</span> ✓ (7자리 &lt; 8자리)</div>
+ <p><b>수직선</b>에서는 오른쪽에 있을수록 큰 수예요. 7200만 &lt; 9850만 &lt; 1억 300만</p>
+ <div class="deep"><span class="lb">단위가 붙은 큰 수</span><br>단위를 같게 바꿔서 비교해요. 큰 수를 작은 수로 바꾸면 편해요.<br>1534000000 cm = 15340 km, 286500000 cm = 2865 km<br>→ 15340 km &gt; 2865 km 이므로 1534000000 cm가 더 길어요.</div>
  <div class="tool"><label>직접 해 보기: 두 수를 넣으면 어느 쪽이 큰지, 왜 그런지 알려 줘요</label>
- <div class="two"><input id="ca" inputmode="numeric" autocomplete="off" value="5870300" aria-label="첫째 수"><input id="cb" inputmode="numeric" autocomplete="off" value="48503000" aria-label="둘째 수"></div>
+ <div class="two"><input id="ca" inputmode="numeric" autocomplete="off" value="9120500" aria-label="첫째 수"><input id="cb" inputmode="numeric" autocomplete="off" value="31407000" aria-label="둘째 수"></div>
  <div class="res" id="cr"></div></div>`],
- ['한 걸음 더 (최상위 심화)',`<div class="deep"><span class="lb">1. 수직선에서 눈금 한 칸의 크기</span><br>20억과 30억 사이가 5칸이면, 10억 ÷ 5 = 한 칸에 <b>2억</b>이에요.<br>20억에서 2억씩 3번 뛰면 20억 → 22억 → 24억 → <b>26억</b>.</div>
- <div class="deep"><span class="lb">2. □ 안에 들어갈 수 있는 수</span><br><span class="n">452837519542 &lt; 4528□5273280</span><br>① 두 수 모두 12자리라서 높은 자리부터 비교해요.<br>② 앞의 4528은 같아요. 다음 자리는 3과 □예요.<br>③ □가 3이면 그다음 자리가 7 &gt; 5라서 왼쪽 수가 커져 버려요. 그래서 □는 3보다 커야 해요.<br>→ □ = <b>4, 5, 6, 7, 8, 9</b></div>
- <div class="deep"><span class="lb">3. 수를 여러 가지 방법으로 나타내기</span><br>31800은 이렇게 모두 만들 수 있어요.<br>• 10000이 3개, 1000이 1개, 100이 8개<br>• 10000이 2개, 1000이 11개, 100이 8개<br>• 1000이 30개, 100이 18개</div>
+ ['한 걸음 더 (심화)',`<div class="deep"><span class="lb">1. 수직선에서 눈금 한 칸의 크기</span><br>40억과 60억 사이가 4칸이면, 20억 ÷ 4 = 한 칸에 <b>5억</b>이에요.<br>40억에서 5억씩 3번 뛰면 40억 → 45억 → 50억 → <b>55억</b>.</div>
+ <div class="deep"><span class="lb">2. □ 안에 들어갈 수 있는 수</span><br><span class="n">736419025 &lt; 7364□8113</span><br>① 두 수 모두 9자리라서 높은 자리부터 비교해요.<br>② 앞의 7364는 같아요. 다음 자리는 1과 □예요.<br>③ □가 1이면 그다음 자리가 9 &gt; 8이라서 왼쪽 수가 커져 버려요. 그래서 □는 1보다 커야 해요.<br>→ □ = <b>2, 3, 4, 5, 6, 7, 8, 9</b></div>
+ <div class="deep"><span class="lb">3. 수를 여러 가지 방법으로 나타내기</span><br>52600은 이렇게 모두 만들 수 있어요.<br>• 10000이 5개, 1000이 2개, 100이 6개<br>• 10000이 4개, 1000이 12개, 100이 6개<br>• 1000이 51개, 100이 16개</div>
  <div class="deep"><span class="lb">4. 조보다 큰 단위</span><br>조(0이 12개) 다음에도 네 자리마다 이름이 있어요.<br>경(0이 16개), 해(20개), 자(24개), 양(28개), 구(32개), 간(36개), 정(40개), 재(44개), 극(48개), 항하사(52개), 아승기(56개), 나유타(60개), 불가사의(64개), 무량대수(68개)</div>`],
  ['앞뒤로 이어지는 개념',`<p><b>먼저 배운 것:</b> 초2의 세 자리 수, 네 자리 수. 일·십·백·천의 자릿값이 큰 수의 바탕이에요.</p>
  <p><b>나중에 이어지는 것:</b> 소수의 자릿값. 자릿값 규칙이 소수점 아래로도 이어져요.</p>
- <div class="ex"><span class="lb">미리 보기</span><br><span class="n">495017.254 = 400000 + 90000 + 5000 + 10 + 7 + 0.2 + 0.05 + 0.004</span><br>읽기: 사십구만 오천십칠 점 이오사 (자연수 부분은 자릿값을 붙여 읽고, 소수 부분은 숫자만 차례로 읽어요)</div>`]
+ <div class="ex"><span class="lb">미리 보기</span><br><span class="n">302618.475 = 300000 + 2000 + 600 + 10 + 8 + 0.4 + 0.07 + 0.005</span><br>읽기: 삼십만 이천육백십팔 점 사칠오 (자연수 부분은 자릿값을 붙여 읽고, 소수 부분은 숫자만 차례로 읽어요)</div>`]
  ]},
- i6:{title:'각도',sub:'초등 4-1 · 2단원 · 디딤돌 응용 + 최상위 수학 개념을 합쳐 정리',
+ i6:{title:'각도',sub:'초등 4학년 1학기 · 2단원',
  intro:'각의 크기는 <b>변의 길이가 아니라 두 변이 벌어진 정도</b>로 정해져요. 그 크기를 숫자로 나타낸 것이 <b>각도</b>이고, 단위는 <b>도(°)</b>예요. 각도를 재고, 어림하고, 더하고 빼다 보면 "삼각형의 세 각을 더하면 항상 180°"라는 놀라운 규칙을 만나게 돼요.',
  cards:[
  ['각의 크기 비교하기',`<p class="big">각의 크기는 <b>변의 길이와 관계없이</b> 두 변이 <b>벌어진 정도</b>로 비교해요. 두 변이 많이 벌어질수록 큰 각이에요.</p>
@@ -319,18 +339,18 @@ const NOTES={
  <div class="res" id="agt"></div></div>`],
  ['예각과 둔각',`<p class="big"><b>예각</b>: 0°보다 크고 직각보다 <b>작은</b> 각 &nbsp; <b>둔각</b>: 직각보다 <b>크고</b> 180°보다 작은 각</p>
  ${PV(['','범위','기억하는 법'],[['예각','0° &lt; 예각 &lt; 90°','예(銳)는 "날카로울 예": 뾰족해요'],['직각','= 90°','네모 표시 ∟'],['둔각','90° &lt; 둔각 &lt; 180°','둔(鈍)은 "둔할 둔": 뭉툭해요']])}
- <div class="tip"><span class="lb">주의</span><br>• 0°, 90°, 180°는 예각도 둔각도 아니에요.<br>• 직각을 4개 이어 붙이면 360°예요. 그래서 180°보다 작은 각을 만들면, 남은 쪽 각은 180°보다 커요. 예: 60°를 만들면 남은 각은 360° − 60° = 300°</div>`],
+ <div class="tip"><span class="lb">주의</span><br>• 0°, 90°, 180°는 예각도 둔각도 아니에요.<br>• 직각을 4개 이어 붙이면 360°예요. 그래서 180°보다 작은 각을 만들면, 남은 쪽 각은 180°보다 커요. 예: 70°를 만들면 남은 각은 360° − 70° = 290°</div>`],
  ['각도 어림하기',`<p class="big">어림할 때는 <b>삼각자의 각</b>과 비교해요. 삼각자는 두 종류가 있어요.</p>
  <ul><li><b>30°, 60°, 90°</b> 삼각자</li><li><b>45°, 45°, 90°</b> 삼각자</li></ul>
- <div class="ex"><span class="lb">예</span><br>주어진 각이 삼각자의 45°보다 조금 작아 보이면 → 어림한 각도 <b>약 40°</b><br>각도기로 재어 보니 40° → 잘 어림했어요!</div>
+ <div class="ex"><span class="lb">예</span><br>주어진 각이 삼각자의 30°보다 조금 커 보이면 → 어림한 각도 <b>약 35°</b><br>각도기로 재어 보니 35° → 잘 어림했어요!</div>
  <p>어림한 각도에는 <b>'약'</b>을 붙여요. 어림한 각도가 잰 각도에 <b>가까울수록</b> 잘 어림한 거예요.</p>`],
  ['각도의 합과 차',`<p class="big">각도의 합과 차는 <b>자연수의 덧셈, 뺄셈과 똑같이</b> 계산하고 뒤에 °만 붙여요.</p>
- <div class="ex"><span class="lb">합: 두 각을 이어 붙인 전체</span><br>60° + 40° = 100°</div>
- <div class="ex"><span class="lb">차: 두 각을 포갰을 때 겹치지 않는 부분</span><br>80° − 20° = 60°</div>
- <div class="deep"><span class="lb">각도기로 잴 수 없는 큰 각 구하기 (최상위)</span><br>• 180°에 40°를 더 돌린 각 → 180° + 40° = <b>220°</b><br>• 한 바퀴에서 110°를 뺀 각 → 360° − 110° = <b>250°</b></div>`],
+ <div class="ex"><span class="lb">합: 두 각을 이어 붙인 전체</span><br>70° + 45° = 115°</div>
+ <div class="ex"><span class="lb">차: 두 각을 포갰을 때 겹치지 않는 부분</span><br>110° − 35° = 75°</div>
+ <div class="deep"><span class="lb">각도기로 잴 수 없는 큰 각 구하기</span><br>• 180°에 50°를 더 돌린 각 → 180° + 50° = <b>230°</b><br>• 한 바퀴에서 125°를 뺀 각 → 360° − 125° = <b>235°</b></div>`],
  ['삼각형의 세 각의 크기의 합 = 180°',`<p class="big">삼각형은 모양과 크기가 달라도 <b>세 각을 더하면 항상 180°</b>예요.</p>
  <ul><li><b>잘라서 확인:</b> 세 꼭짓점을 잘라 한 점에 모아 붙이면 한 직선(180°)이 돼요.</li><li><b>접어서 확인:</b> 세 꼭짓점을 한 점으로 접어 모아도 한 직선이 돼요.</li></ul>
- <div class="ex"><span class="lb">예</span><br>50° + 80° + 50° = 180°, &nbsp; 60° + 60° + 60° = 180°</div>
+ <div class="ex"><span class="lb">예</span><br>45° + 75° + 60° = 180°, &nbsp; 60° + 60° + 60° = 180°</div>
  <p><b>모르는 한 각</b> = 180° − (아는 두 각의 합)</p>`],
  ['사각형의 네 각의 크기의 합 = 360°',`<p class="big">사각형도 모양과 상관없이 <b>네 각을 더하면 항상 360°</b>예요.</p>
  <ul><li><b>잘라서 확인:</b> 네 꼭짓점을 한 점에 모아 붙이면 빈틈없이 한 바퀴(360°)를 채워요.</li><li><b>삼각형으로 확인:</b> 대각선 하나로 삼각형 2개가 생기니까 180° × 2 = 360°</li></ul>
@@ -341,15 +361,15 @@ const NOTES={
  ['여러 가지 도형의 각의 크기의 합',`<p class="big">변이 많은 도형도 <b>삼각형으로 나누면</b> 각의 합을 구할 수 있어요.</p>
  ${PV(['도형','한 꼭짓점에서 나눈 삼각형','각의 크기의 합'],[['삼각형','1개','180°'],['사각형','2개','360°'],['변이 5개인 도형','3개','540°'],['변이 6개인 도형','4개','720°']])}
  <div class="ex"><span class="lb">다른 방법</span><br>도형 안의 한 점에서 꼭짓점마다 선을 그으면 삼각형이 변의 수만큼 생겨요. 가운데에 모인 360°를 빼요.<br>변이 5개: 180° × 5 − 360° = 540° &nbsp; 변이 6개: 180° × 6 − 360° = 720°</div>
- <div class="deep"><span class="lb">실전 문제</span><br>변이 5개인 도형에서 네 각이 130°, 95°, 90°, 130°이면<br>나머지 한 각 ㉡ = 540° − 445° = 95°<br>㉡과 한 직선을 이루는 ㉠ = 180° − 95° = <b>85°</b></div>
+ <div class="deep"><span class="lb">실전 문제</span><br>변이 5개인 도형에서 네 각이 110°, 100°, 120°, 105°이면<br>나머지 한 각 ㉡ = 540° − 435° = 105°<br>㉡과 한 직선을 이루는 ㉠ = 180° − 105° = <b>75°</b></div>
  <div class="tool"><label for="pg">직접 해 보기: 변의 수를 바꿔 보세요</label>
  <input id="pg" type="range" min="3" max="10" value="5" style="max-width:100%;width:420px;padding:0">
  <div class="fig" style="min-height:0"><svg id="pgs" viewBox="0 0 260 240" style="position:static;width:100%;max-width:300px;height:auto"></svg></div>
  <div class="res" id="pgt"></div></div>`],
- ['한 걸음 더 (최상위 · 중등 연계)',`<div class="deep"><span class="lb">1. 맞꼭지각</span><br>두 직선이 만나면 각이 4개 생기고, 서로 마주 보는 각을 맞꼭지각이라고 해요. <b>맞꼭지각의 크기는 서로 같아요.</b><br>140°와 한 직선을 이루는 각 → 180° − 140° = 40°, 그 맞은편 각도 40°</div>
+ ['한 걸음 더 (심화 · 중등 연계)',`<div class="deep"><span class="lb">1. 맞꼭지각</span><br>두 직선이 만나면 각이 4개 생기고, 서로 마주 보는 각을 맞꼭지각이라고 해요. <b>맞꼭지각의 크기는 서로 같아요.</b><br>125°와 한 직선을 이루는 각 → 180° − 125° = 55°, 그 맞은편 각도 55°</div>
  <div class="deep"><span class="lb">2. 삼각형 분류하기</span><br>각으로: 직각삼각형(한 각이 직각), 예각삼각형(세 각이 모두 예각), 둔각삼각형(한 각이 둔각)<br>변으로: 이등변삼각형(두 변이 같음), 정삼각형(세 변이 모두 같음)</div>
- <div class="deep"><span class="lb">3. 내각과 외각</span><br>내각은 도형 안쪽의 각, 외각은 한 변을 늘였을 때 바깥에 생기는 각이에요. 한 내각과 그 외각의 합은 180°예요.<br><b>삼각형의 외각 = 이웃하지 않은 두 내각의 합</b>: 40° + 80° = 120°</div>
- <div class="deep"><span class="lb">4. ■각형의 내각의 합과 정다각형의 한 각</span><br>■각형은 삼각형 (■ − 2)개로 나뉘니까 내각의 합 = <b>180° × (■ − 2)</b><br>예: 10각형 → 180° × 8 = 1440°<br>모든 변의 길이와 각의 크기가 같은 정다각형의 한 내각 = 내각의 합 ÷ 내각의 수<br>정오각형 540° ÷ 5 = 108°, 정육각형 720° ÷ 6 = 120°</div>`],
+ <div class="deep"><span class="lb">3. 내각과 외각</span><br>내각은 도형 안쪽의 각, 외각은 한 변을 늘였을 때 바깥에 생기는 각이에요. 한 내각과 그 외각의 합은 180°예요.<br><b>삼각형의 외각 = 이웃하지 않은 두 내각의 합</b>: 35° + 70° = 105°</div>
+ <div class="deep"><span class="lb">4. ■각형의 내각의 합과 정다각형의 한 각</span><br>■각형은 삼각형 (■ − 2)개로 나뉘니까 내각의 합 = <b>180° × (■ − 2)</b><br>예: 8각형 → 180° × 6 = 1080°<br>모든 변의 길이와 각의 크기가 같은 정다각형의 한 내각 = 내각의 합 ÷ 내각의 수<br>정오각형 540° ÷ 5 = 108°, 정육각형 720° ÷ 6 = 120°</div>`],
  ['앞뒤로 이어지는 개념',`<p><b>먼저 배운 것:</b> 초3 평면도형 (각, 직각)</p>
  <p><b>나중에 이어지는 것:</b> 초4 삼각형(이등변·정삼각형), 사각형(수직과 평행), 다각형 → 중1 기본 도형(맞꼭지각), 평면도형(다각형의 내각과 외각) → 중2 삼각형의 성질</p>`]
  ],
@@ -376,7 +396,7 @@ const NOTES={
    const s=v.reduce((a,b)=>a+b,0),r=tot-s;
    ukr.innerHTML=r>0?`${sides===3?'삼각형':'사각형'}의 각의 합은 ${tot}°<br>모르는 각 = ${tot}° − (${v.join('° + ')}°) = ${tot}° − ${s}° = <b>${r}°</b>`:`아는 각의 합이 ${s}°라서 ${tot}°를 넘어요. 이런 ${sides===3?'삼각형':'사각형'}은 만들 수 없어요.`};
   const setS=n=>{sides=n;b3.className='btn'+(n===3?'':' o');b4.className='btn'+(n===4?'':' o');
-   const def=n===3?[50,80]:[130,95,90];
+   const def=n===3?[45,75]:[100,85,70];
    ukin.innerHTML=def.map((x,i)=>`<input inputmode="decimal" value="${x}" aria-label="아는 각 ${i+1}" style="max-width:120px">`).join('')+'<span>°</span>';
    ukin.querySelectorAll('input').forEach(x=>x.addEventListener('input',ukgo));ukgo()};
   b3.onclick=()=>setS(3);b4.onclick=()=>setS(4);setS(3);
@@ -399,10 +419,12 @@ const readKo=s=>{if(!s)return'';if(/^0+$/.test(s))return'영';const g=groups(s),
 const placeName=pos=>{const u=UN[Math.floor(pos/4)],q=['','십','백','천'][pos%4];return (q+u)||'일'};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const noteEl=document.getElementById('note');
-const renderNote=id=>{const N=id&&NOTES[id];if(!N){noteEl.hidden=true;noteEl.innerHTML='';return}
- noteEl.hidden=false;
+const SL={p1:'big-numbers',i6:'angles'},BY=Object.fromEntries(Object.entries(SL).map(([k,v])=>[v,k]));
+const XL={q2:{t:'중고등 흐름도에서 이어져요: 중1 소인수분해, 최대공약수와 최소공배수',u:'math-map-middle.html#note-prime-factorization'},a5:{t:'중고등 흐름도에서 이어져요: 중1 순서쌍과 좌표, 정비례와 반비례',u:'math-map-middle.html#map-a3'}};
+const xlink=x=>`<p class="xl"><a href="${x.u}">${x.t} →</a></p>`;
+const renderNote=id=>{const N=id&&NOTES[id];if(!N){noteEl.innerHTML='';return}
  noteEl.innerHTML=`<div class="nhead"><small>${esc(N.sub)}</small><h2>개념 노트: ${esc(N.title)}</h2><div class="pdfbar" id="pdfbar"><button class="btn" id="pdfb">PDF로 저장</button><span id="pdfm" class="empty" style="font-size:14px" aria-live="polite"></span></div><p class="big">${N.intro}</p>
- <nav class="toc">${N.cards.map((c,i)=>`<a href="#c${i+1}">${i+1}. ${c[0]}</a>`).join('')}</nav></div>
+ <nav class="toc">${N.cards.map((c,i)=>`<button type="button" data-go="c${i+1}">${i+1}. ${c[0]}</button>`).join('')}</nav></div>
  ${N.cards.map((c,i)=>`<article class="card" id="c${i+1}"><h3><b>${i+1}</b>${c[0]}</h3>${c[1]}</article>`).join('')}`;
  const rd=document.getElementById('rd');
  if(rd){const go=()=>{const s=clean(rd.value);const g=s?groups(s):[];
@@ -467,21 +489,30 @@ const mark=()=>{
  document.querySelectorAll('.node').forEach(n=>n.classList.remove('sel','rel'));
  ch.classList.toggle('focus',!!cur);
  if(!cur){svg.querySelectorAll('path[data-a]').forEach(p=>p.classList.remove('on','off'));
-  info.innerHTML=`<div><h2>개념을 선택하세요</h2><p class="empty">흐름도의 개념 상자를 누르면 이 자리에 선수 개념과 후속 개념이 학년 순으로 정리됩니다.</p></div><div><h3>먼저 알아야 할 개념</h3><p class="empty">—</p></div><div><h3>이어지는 개념</h3><p class="empty">—</p></div>`;renderNote(null);return}
+  info.innerHTML=`<div><h2>개념을 선택하세요</h2><p class="empty">흐름도의 개념 상자를 누르면 이 자리에 선수 개념과 후속 개념이 학년 순으로 정리됩니다.</p></div><div><h3>먼저 알아야 할 개념</h3><p class="empty">—</p></div><div><h3>이어지는 개념</h3><p class="empty">—</p></div>`;return}
  const up=walk(cur,inn),dn=walk(cur,out),all=new Set([cur,...up,...dn]);
  document.getElementById(cur).classList.add('sel');
  all.forEach(x=>x!==cur&&document.getElementById(x).classList.add('rel'));
  svg.querySelectorAll('path[data-a]').forEach(p=>{const a=p.dataset.a,b=p.dataset.b;
   const on=(all.has(a)&&all.has(b))&&((up.has(a)||a===cur)&&(up.has(b)||b===cur)||(dn.has(a)||a===cur)&&(dn.has(b)||b===cur));
   p.classList.toggle('on',on);p.classList.toggle('off',!on)});
- info.innerHTML=`<div><h3>${GS[byId[cur].col-1]} · ${dom[byId[cur].d].name.replace('<br>',' ')}</h3><h2>${name(cur)}</h2>${NOTES[cur]?'<p style="margin:10px 0 0"><a href="#note" style="color:var(--b);font-weight:700">↓ 개념 노트 보기</a></p>':'<p class="empty" style="font-size:14px;margin:10px 0 0">이 개념의 노트는 아직 준비 중이에요.</p>'}<button class="clr" id="clr">선택 해제</button></div><div><h3>먼저 알아야 할 개념</h3>${li(up)}</div><div><h3>이어지는 개념</h3>${li(dn)}</div>`;
- document.getElementById('clr').onclick=()=>{cur=null;mark()};renderNote(cur)};
+ info.innerHTML=`<div><h3>${GS[byId[cur].col-1]} · ${dom[byId[cur].d].name.replace('<br>',' ')}</h3><h2>${name(cur)}</h2>${NOTES[cur]?`<a class="open" href="#note-${SL[cur]}">개념 노트 열기 →</a>`:'<p class="empty" style="font-size:14px;margin:10px 0 0">이 개념의 노트는 아직 준비 중이에요.</p>'}<button class="clr" id="clr">선택 해제</button></div><div><h3>먼저 알아야 할 개념</h3>${li(up)}${XL[cur]&&XL[cur].pre?xlink(XL[cur]):''}</div><div><h3>이어지는 개념</h3>${li(dn)}${XL[cur]&&!XL[cur].pre?xlink(XL[cur]):''}</div>`;
+ document.getElementById('clr').onclick=()=>{cur=null;mark()}};
 
-ch.addEventListener('click',e=>{const n=e.target.closest('.node');if(n){cur=cur===n.id?null:n.id;mark()}else if(cur){cur=null;mark()}});
+ch.addEventListener('click',e=>{const n=e.target.closest('.node');if(n){if(NOTES[n.id]){location.hash='note-'+SL[n.id];return}cur=cur===n.id?null:n.id;mark()}else if(cur){cur=null;mark()}});
+noteEl.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({block:'start'})}});
+const mapv=document.getElementById('mapv'),notev=document.getElementById('notev');
+const route=()=>{const h=decodeURIComponent(location.hash.slice(1));
+ const nid=h.startsWith('note-')?BY[h.slice(5)]:null;
+ if(nid){mapv.hidden=true;notev.hidden=false;renderNote(nid);document.querySelectorAll('.nback').forEach(a=>a.href='#map-'+nid);window.scrollTo(0,0);return}
+ notev.hidden=true;noteEl.innerHTML='';mapv.hidden=false;
+ const m=h.startsWith('map-')?h.slice(4):'';cur=byId[m]?m:null;draw();
+ if(cur)document.getElementById(cur).scrollIntoView({block:'center',inline:'center'})};
+addEventListener('hashchange',route);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){cur=null;mark()}});
 const ro=new ResizeObserver(draw);ro.observe(ch);
 if(document.fonts)document.fonts.ready.then(draw);
-draw();
+route();
 }
 </script>
 </body>
