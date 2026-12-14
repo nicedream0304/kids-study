@@ -58,7 +58,7 @@ h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 10px;text-wrap:ba
 <span><i style="background:var(--g)"></i>변화와 관계</span>
 <span><i style="background:var(--r)"></i>도형과 측정</span>
 <span><i style="background:var(--y)"></i>자료와 가능성</span>
-<span><i style="background:var(--y);border-radius:50%"></i>노란 점: 누르면 개념 노트가 열려요</span>
+<span><i style="background:var(--y);border-radius:50%"></i>노란 점: 한 번 더 누르면 개념 노트가 열려요</span>
 </div>
 </div>
 </header>
@@ -439,10 +439,10 @@ const mark=()=>{
  svg.querySelectorAll('path[data-a]').forEach(p=>{const a=p.dataset.a,b=p.dataset.b;
   const on=(all.has(a)&&all.has(b))&&((up.has(a)||a===cur)&&(up.has(b)||b===cur)||(dn.has(a)||a===cur)&&(dn.has(b)||b===cur));
   p.classList.toggle('on',on);p.classList.toggle('off',!on)});
- info.innerHTML=`<div><h3>${GS[byId[cur].col-1]} · ${dom[byId[cur].d].name.replace('<br>',' ')}</h3><h2>${name(cur)}</h2>${NOTES[cur]?`<a class="open" href="#note-${SL[cur]}">개념 노트 열기 →</a>`:'<p class="empty" style="font-size:14px;margin:10px 0 0">이 개념의 노트는 아직 준비 중이에요.</p>'}<button class="clr" id="clr">선택 해제</button></div><div><h3>먼저 알아야 할 개념</h3>${li(up)}${XL[cur]&&XL[cur].pre?xlink(XL[cur]):''}</div><div><h3>이어지는 개념</h3>${li(dn)}${XL[cur]&&!XL[cur].pre?xlink(XL[cur]):''}</div>`;
+ info.innerHTML=`<div><h3>${GS[byId[cur].col-1]} · ${dom[byId[cur].d].name.replace('<br>',' ')}</h3><h2>${name(cur)}</h2>${NOTES[cur]?`<a class="open" href="#note-${SL[cur]}">개념 노트 열기 →</a><p style="font-size:13px;opacity:.7;margin:8px 0 0">상자를 한 번 더 눌러도 노트가 열려요.</p>`:'<p class="empty" style="font-size:14px;margin:10px 0 0">이 개념의 노트는 아직 준비 중이에요.</p>'}<button class="clr" id="clr">선택 해제</button></div><div><h3>먼저 알아야 할 개념</h3>${li(up)}${XL[cur]&&XL[cur].pre?xlink(XL[cur]):''}</div><div><h3>이어지는 개념</h3>${li(dn)}${XL[cur]&&!XL[cur].pre?xlink(XL[cur]):''}</div>`;
  document.getElementById('clr').onclick=()=>{cur=null;mark()}};
 
-ch.addEventListener('click',e=>{const n=e.target.closest('.node');if(n){if(NOTES[n.id]){location.hash='note-'+SL[n.id];return}cur=cur===n.id?null:n.id;mark()}else if(cur){cur=null;mark()}});
+ch.addEventListener('click',e=>{const n=e.target.closest('.node');if(n){if(NOTES[n.id]&&cur===n.id){location.hash='note-'+SL[n.id];return}cur=cur===n.id?null:n.id;mark()}else if(cur){cur=null;mark()}});
 noteEl.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){const t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({block:'start'})}});
 const mapv=document.getElementById('mapv'),notev=document.getElementById('notev');
 const route=()=>{const h=decodeURIComponent(location.hash.slice(1));
