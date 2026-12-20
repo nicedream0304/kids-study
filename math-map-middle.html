@@ -160,6 +160,17 @@ svg.ar path.off{opacity:.1}
 .fx{font-size:20px;font-weight:700;margin:6px 0}
 sup{font-size:.7em}
 .pdfbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}.pdfbar[hidden]{display:none}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;font-size:.9em;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+.nl{display:block;width:100%;max-width:640px;height:auto;margin:10px 0;overflow:visible}
+.nl text{fill:var(--ink);font:13px "IBM Plex Sans KR",sans-serif}
+.nl .ax{stroke:var(--ink);stroke-width:1.5}.nl .tk{stroke:var(--ink);stroke-width:1.2}
+.nl .pt{fill:var(--b)}.nl .ptl{fill:var(--b);font-weight:700}
+.nl .ds{stroke:var(--r);stroke-width:2.5;fill:none}.nl .dsl{fill:var(--r);font-weight:700}
+.tool select{font:inherit;font-size:18px;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.steps{margin:8px 0;padding-left:1.6em;font-size:17px;font-variant-numeric:tabular-nums}.steps li{margin:6px 0}
+.sg{display:inline-block;min-width:1.4em;text-align:center;border-radius:6px;font-weight:700;padding:0 4px}
+.sg.p{background:var(--rb);color:var(--r)}.sg.m{background:var(--bb);color:var(--b)}
 </style>
 <section class="band" id="notev" hidden style="padding-top:8px"><div class="note">
 <a class="nback" href="#map">← 흐름도로 돌아가기</a>
@@ -259,6 +270,49 @@ const pw=(p,e)=>e>1?`${p}<sup>${e}</sup>`:`${p}`;
 const fmt=f=>f.map(([p,e])=>pw(p,e)).join(' × ');
 const val=f=>f.reduce((a,[p,e])=>a*p**e,1);
 const num=el=>{const v=parseInt(String(el.value).replace(/[^0-9]/g,''),10);return isNaN(v)?0:v};
+// 정수와 유리수 노트용: 분수 표시, 분수 계산, 수직선
+const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+const Q=(n,d=1)=>{if(d===0)throw new Error('div0');if(d<0){n=-n;d=-d}const g=gcd(n,d);n/=g;d/=g;if(Math.abs(n)>1e15||d>1e15)throw new Error('big');return{n:n||0,d}};
+const qa=(a,b)=>Q(a.n*b.d+b.n*a.d,a.d*b.d),qsub=(a,b)=>Q(a.n*b.d-b.n*a.d,a.d*b.d),qm=(a,b)=>Q(a.n*b.n,a.d*b.d);
+const qd=(a,b)=>{if(b.n===0)throw new Error('div0');return Q(a.n*b.d,a.d*b.n)};
+const qpow=(a,e)=>{let r=Q(1);for(let i=0;i<e;i++)r=qm(r,a);return r};
+const qneg=a=>Q(-a.n,a.d),qabs=a=>Q(Math.abs(a.n),a.d),qv=a=>a.n/a.d,qcmp=(a,b)=>Math.sign(a.n*b.d-b.n*a.d);
+const qh=q=>q.d===1?String(Math.abs(q.n)):F(Math.abs(q.n),q.d);            // 절댓값 부분
+const qs1=(q,plus)=>(q.n<0?'−':q.n>0&&plus?'+':'')+qh(q);                     // 부호 붙여 쓰기
+const qp1=q=>q.n===0?'0':`(${qs1(q,true)})`;                                   // 괄호 쓰기
+const qt=q=>(q.n<0?'−':q.n>0?'+':'')+Math.abs(q.n)+(q.d>1?'/'+q.d:'');         // 그림용 글자
+// 식 계산기: 거듭제곱 → 괄호 → ×÷ → +− 순서로 계산하며 단계를 기록해요. 3/2처럼 붙여 쓰면 분수.
+const calc=src=>{
+ const s=String(src).replace(/[−–]/g,'-').replace(/[xX*]/g,'×').replace(/:/g,'÷').replace(/[{\[]/g,'(').replace(/[}\]]/g,')').replace(/²/g,'^2').replace(/³/g,'^3');
+ const t=[];for(let i=0;i<s.length;){const c=s[i];if(/\s/.test(c)){i++;continue}
+  const m=s.slice(i).match(/^\d+(\.\d+)?/);if(m){t.push({k:'n',v:m[0]});i+=m[0].length;continue}
+  if('+-×÷/^()'.includes(c)){t.push({k:c});i++;continue}throw new Error('syntax')}
+ if(!t.length)throw new Error('empty');
+ let p=0;const steps=[],peek=()=>t[p]&&t[p].k;
+ const lit=v=>{const [a,b='']=v.split('.');return Q(Number(a+b),10**b.length)};
+ const H=q=>q.n<0?`(${qs1(q)})`:qs1(q),step=(h,q)=>steps.push(`${h} = ${qs1(q)}`);
+ const prim=()=>{const k=peek();
+  if(k==='n'){let q=lit(t[p++].v);if(peek()==='/'&&t[p+1]&&t[p+1].k==='n'){p++;q=qd(q,lit(t[p++].v))}return{q,lit:true}}
+  if(k==='('){p++;const r=expr();if(peek()!==')')throw new Error('syntax');p++;return r}
+  throw new Error('syntax')};
+ const pow=()=>{const b=prim();if(peek()!=='^')return b;p++;if(peek()!=='n')throw new Error('syntax');const e=Number(t[p++].v);
+  if(!Number.isInteger(e)||e>40)throw new Error('big');const q=qpow(b.q,e);step(`${H(b.q)}<sup>${e}</sup>`,q);return{q,lit:false}};
+ const un=()=>{const k=peek();if(k!=='-'&&k!=='+')return pow();p++;const r=un();if(k==='+')return r;
+  const q=qneg(r.q);if(!r.lit)step(`−(${qs1(r.q)})`,q);return{q,lit:r.lit}};
+ const term=()=>{let a=un();while(['×','÷','/'].includes(peek())){const o=t[p++].k,b=un(),q=o==='×'?qm(a.q,b.q):qd(a.q,b.q);
+  step(`${H(a.q)} ${o==='×'?'×':'÷'} ${H(b.q)}`,q);a={q,lit:false}}return a};
+ const expr=()=>{let a=term();while(peek()==='+'||peek()==='-'){const o=t[p++].k,b=term(),q=o==='+'?qa(a.q,b.q):qsub(a.q,b.q);
+  step(`${H(a.q)} ${o==='+'?'+':'−'} ${H(b.q)}`,q);a={q,lit:false}}return a};
+ const r=expr();if(p<t.length)throw new Error('syntax');return{q:r.q,steps}};
+const calcErr=e=>e&&e.message==='div0'?'0으로 나누는 것은 생각하지 않아요.':e&&e.message==='big'?'수가 너무 커요. 더 작은 수로 해 보세요.':e&&e.message==='empty'?'수나 식을 넣어 보세요.':'식을 다시 확인해 보세요. 예: -5/2, 2.5, (-3)^2';
+// 수직선 그림: pts는 점으로 찍을 수, arcs는 0에서 그 수까지 거리(절댓값)를 그릴 수
+const NL=(pts,lo,hi,arcs=[])=>{const W=620,P=26,x=v=>(P+(v-lo)/(hi-lo)*(W-2*P)).toFixed(1);
+ let s=`<svg class="nl" viewBox="0 0 ${W} 96" role="img" aria-label="수직선: ${pts.map(qt).join(', ')}"><line class="ax" x1="4" y1="60" x2="${W-4}" y2="60"/><path d="M${W-2} 60l-9-5v10zM2 60l9-5v10z" style="fill:var(--ink)"/>`;
+ for(let v=lo;v<=hi;v++)s+=`<line class="tk" x1="${x(v)}" y1="54" x2="${x(v)}" y2="66"/><text x="${x(v)}" y="86" text-anchor="middle">${v<0?'−'+(-v):v>0?'+'+v:'0'}</text>`;
+ arcs.forEach(q=>{const X=x(qv(q)),M=((+x(0))+(+X))/2;s+=`<path class="ds" d="M${x(0)} 60Q${M} 14 ${X} 60"/><text class="dsl" x="${M}" y="32" text-anchor="middle">${qt(qabs(q)).slice(1)}</text>`});
+ pts.forEach((q,i)=>{const X=x(qv(q));s+=`<circle class="pt" cx="${X}" cy="60" r="5"/>`+(arcs.length?'':`<text class="ptl" x="${X}" y="${i%2?24:42}" text-anchor="middle">${qt(q)}</text>`)});
+ return s+'</svg>'};
 const NOTES={
  n1:{title:'소인수분해 · 최대공약수와 최소공배수',sub:'중학교 1학년 · 1단원',
  intro:'모든 자연수는 <b>소수</b>라는 "수의 원자"를 곱해서 만들 수 있어요. 수를 소수의 곱으로 쪼개는 것이 <b>소인수분해</b>이고, 이렇게 쪼개 두면 약수, 최대공약수, 최소공배수를 계산 없이 "보고" 구할 수 있게 됩니다.',
@@ -371,11 +425,159 @@ const NOTES={
     (g===1?`<p class="res">최대공약수가 1 → ${ns.length===2?'두 수는 서로소예요. 최소공배수는 두 수의 곱이에요.':'세 수에 공통인 약수는 1뿐이에요.'}</p>`:'')+
     (ns.length===2?`<p class="res">확인: ${ns[0]} × ${ns[1]} = ${ns[0]*ns[1]}, &nbsp;${g} × ${l} = ${g*l} → (두 수의 곱) = (최대공약수) × (최소공배수)</p>`:'')};
   ins.forEach(x=>x.addEventListener('input',ggo));ggo();
+ }},
+ n2:{title:'정수와 유리수 · 정수와 유리수의 계산',sub:'중학교 1학년 · 2단원',
+ intro:'초등학교에서는 0보다 큰 수만 다뤘어요. 이제 <b>0보다 작은 수(음수)</b>까지 수의 세계가 넓어집니다. 온도의 영하, 지하층, 손해처럼 "반대 방향"을 수로 나타내고, 수직선 위에서 크기를 비교하고, 부호 규칙에 따라 더하고 빼고 곱하고 나누는 법을 배워요.',
+ cards:[
+ ['양수와 음수',`<p class="big">서로 반대되는 성질을 가진 양은 <b>기준을 0</b>으로 두고, 한쪽에는 <b>양의 부호 +</b>, 다른 쪽에는 <b>음의 부호 −</b>를 붙여 나타내요.</p>
+ ${PV(['','+ (양의 부호)','− (음의 부호)'],[['온도','영상 4 °C → +4 °C','영하 9 °C → −9 °C'],['무게','5 kg 증가 → +5 kg','2 kg 감소 → −2 kg'],['건물','지상 7층 → +7층','지하 3층 → −3층'],['시간','3시간 후 → +3','1시간 전 → −1']])}
+ <div class="ex"><span class="lb">반대되는 말 짝꿍 (앞쪽이 +, 뒤쪽이 −)</span><br>영상 ↔ 영하, 증가 ↔ 감소, 지상 ↔ 지하, 이익 ↔ 손해, 수입 ↔ 지출, ~후 ↔ ~전, 해발 ↔ 해저, ~만큼 큰 수 ↔ ~만큼 작은 수</div>
+ <p class="big"><b>양수</b>: 0보다 큰 수. 양의 부호 +를 붙인 수예요. 예: +3, +${F(1,2)}, +0.7</p>
+ <p class="big"><b>음수</b>: 0보다 작은 수. 음의 부호 −를 붙인 수예요. 예: −5, −${F(3,4)}, −1.2</p>
+ <div class="tip"><span class="lb">꼭 기억</span><br>• <b>0은 양수도 아니고 음수도 아니에요.</b><br>• +4는 '양의 4', −9는 '음의 9'라고 읽어요.<br>• 부호 +, −는 덧셈·뺄셈 기호와 모양은 같지만 뜻이 달라요. +4의 +는 "더하기"가 아니라 "0보다 4만큼 큰"이라는 뜻이에요.</div>`],
+ ['정수',`<p class="big"><b>양의 정수</b>: 자연수에 +를 붙인 수 (+1, +2, +3, …)<br><b>음의 정수</b>: 자연수에 −를 붙인 수 (−1, −2, −3, …)<br>양의 정수, 0, 음의 정수를 통틀어 <b>정수</b>라고 해요.</p>
+ ${PV(['정수의 분류','예'],[['양의 정수 (= 자연수)','+1, +2, +3, …'],['0','0'],['음의 정수','−1, −2, −3, …']])}
+ <div class="ex"><span class="lb">알아 두기</span><br>양의 정수 +1, +2, +3, …은 +를 생략해 1, 2, 3, …으로 써도 돼요. 즉 <b>양의 정수 = 자연수</b>예요.</div>
+ <div class="tip"><span class="lb">주의</span><br>0은 양의 정수도, 음의 정수도 아니지만 <b>정수</b>예요. 그래서 "정수 = 자연수"는 틀린 말이에요.</div>`],
+ ['유리수',`<p class="big"><b>양의 유리수</b>: 분모, 분자가 모두 자연수인 분수에 +를 붙인 수 (예: +${F(2,5)}, +${F(1,3)})<br><b>음의 유리수</b>: 분모, 분자가 모두 자연수인 분수에 −를 붙인 수 (예: −${F(3,4)}, −${F(1,2)})<br>양의 유리수, 0, 음의 유리수를 통틀어 <b>유리수</b>라고 해요.</p>
+ <div class="scroll"><table class="pv"><tr><th colspan="2">유리수의 분류</th><th>예</th></tr>
+ <tr><td rowspan="3">정수</td><td>양의 정수 (자연수)</td><td>+1, +2, +3, …</td></tr><tr><td>0</td><td>0</td></tr><tr><td>음의 정수</td><td>−1, −2, −3, …</td></tr>
+ <tr><td colspan="2">정수가 아닌 유리수</td><td>+${F(1,3)}, −${F(3,2)}, +1.8, −0.7, …</td></tr></table></div>
+ <div class="ex"><span class="lb">왜 모든 정수가 유리수일까?</span><br>3 = ${F(3,1)}, 0 = ${F(0,2)}, −2 = −${F(6,3)}처럼 정수도 분수로 나타낼 수 있어서 <b>모든 정수는 유리수</b>예요. 소수 2.5 = ${F(5,2)}, −0.7 = −${F(7,10)}도 유리수예요.</div>
+ <div class="tip"><span class="lb">참고</span><br>• 양의 유리수는 양수, 음의 유리수는 음수예요.<br>• 앞으로 그냥 "수"라고 하면 유리수를 말해요.<br>• 수의 범위가 넓어지는 순서: 자연수 → 정수 → 유리수 (중3에서 실수까지 넓어져요)</div>`],
+ ['수직선',`<p class="big">직선 위에 기준점을 정해 <b>0</b>을 대응시키고, 일정한 간격으로 오른쪽에 +1, +2, +3, …, 왼쪽에 −1, −2, −3, …을 대응시킨 직선이 <b>수직선</b>이에요.</p>
+ ${NL([Q(-5,2),Q(-4,3),Q(-1,2),Q(1,2),Q(4,3),Q(7,3)],-3,3)}
+ <p>+${F(1,2)}을 나타내는 점은 0과 +1 사이를 <b>이등분</b>한 점이에요. −${F(4,3)} = −1${F(1,3)}은 −1과 −2 사이를 3등분 했을 때 −1에서 왼쪽으로 한 칸 간 점이에요.</p>
+ <div class="tip"><span class="lb">참고</span><br>• 모든 유리수는 수직선 위에 점으로 나타낼 수 있어요.<br>• 0의 오른쪽은 양수(양의 유리수), 왼쪽은 음수(음의 유리수)예요.<br>• 수직선에서는 양의 부호 +를 생략해도 돼요.</div>`],
+ ['절댓값',`<p class="big">수직선에서 <b>0을 나타내는 점과 어떤 수를 나타내는 점 사이의 거리</b>를 그 수의 <b>절댓값</b>이라 하고, 기호 | |를 써서 나타내요.</p>
+ ${NL([Q(-3),Q(3)],-4,4,[Q(-3),Q(3)])}
+ <div class="ex"><span class="lb">예</span><br>|−3| = 3, |+3| = 3, |−2.3| = 2.3, |+${F(6,5)}| = ${F(6,5)}, |0| = 0</div>
+ <p><b>절댓값의 성질</b></p>
+ <ul><li>양수, 음수의 절댓값은 그 수에서 <b>부호 +, −를 떼어 낸 수</b>와 같아요.</li><li>0의 절댓값은 0이에요. 그래서 절댓값이 가장 작은 수는 0이에요.</li><li>절댓값은 거리라서 <b>항상 0 또는 양수</b>예요. 음수가 될 수 없어요.</li><li>0에서 멀리 떨어질수록 절댓값이 커져요.</li></ul>
+ <div class="tip"><span class="lb">꼭 기억</span><br>절댓값이 a (a &gt; 0)인 수는 <b>+a와 −a, 2개</b>예요. 예: 절댓값이 4인 수 → +4, −4<br>절댓값이 0인 수는 0 하나뿐이에요.</div>
+ <div class="deep"><span class="lb">자주 나오는 문제</span><br>• 절댓값이 같고 부호가 반대인 두 수를 나타내는 두 점 사이의 거리가 10 → 거리를 반으로 나눠 두 수는 +5, −5<br>• |a| &lt; 2인 정수 a → −1, 0, 1 (3개)</div>
+ <div class="tool"><label for="qi">직접 해 보기: 수를 넣으면 수직선, 분류, 절댓값을 보여 줘요</label>
+ <p style="margin:0 0 6px">−5/2, 2.5, -7처럼 넣어 보세요. 분수는 3/4처럼 써요.</p>
+ <input id="qi" autocomplete="off" value="-5/2"><div id="qo"></div></div>`],
+ ['수의 대소 관계',`<p class="big">수직선에서 <b>오른쪽에 있는 수가 왼쪽에 있는 수보다 커요.</b></p>
+ <ul><li>양수는 0보다 크고, 음수는 0보다 작아요. → (음수) &lt; 0 &lt; (양수)</li><li>양수는 음수보다 커요.</li><li><b>양수끼리는 절댓값이 큰 수가 커요.</b> |+8| &gt; |+4| → +8 &gt; +4</li><li><b>음수끼리는 절댓값이 큰 수가 작아요.</b> |−6| &gt; |−3| → −6 &lt; −3</li></ul>
+ <div class="tip"><span class="lb">헷갈리지 마세요</span><br>"7이 5보다 크니까 −7이 −5보다 크다"는 틀려요. −7은 0에서 왼쪽으로 더 멀리 있어요.<br>빚 7만 원이 빚 5만 원보다 나쁜 것처럼 <b>−7 &lt; −5</b>예요.</div>
+ <div class="ex"><span class="lb">분수의 크기 비교</span><br>부호가 같은 분수는 분모를 <b>통분</b>해서 비교해요.<br>${F(5,3)} = ${F(20,12)}, ${F(7,4)} = ${F(21,12)} → ${F(5,3)} &lt; ${F(7,4)}<br>음수라면 반대예요: −${F(5,3)} &gt; −${F(7,4)}</div>
+ <div class="tool"><label>직접 해 보기: 두 수의 크기 비교</label>
+ <div class="two"><input id="ca" autocomplete="off" value="-7" aria-label="첫째 수"><input id="cb" autocomplete="off" value="-5" aria-label="둘째 수"></div><div id="co"></div></div>`],
+ ['부등호의 사용',`${PV(['x &gt; a','x &lt; a','x ≥ a','x ≤ a'],[['x는 a보다 크다','x는 a보다 작다','x는 a보다 크거나 같다','x는 a보다 작거나 같다'],['x는 a 초과이다','x는 a 미만이다','x는 a보다 작지 않다','x는 a보다 크지 않다'],['','','x는 a 이상이다','x는 a 이하이다']])}
+ <p class="big">≥는 '&gt; 또는 =', ≤는 '&lt; 또는 ='를 뜻해요.</p>
+ <div class="ex"><span class="lb">예</span><br>x는 3보다 크다 → x &gt; 3 &nbsp;/&nbsp; x는 3 미만이다 → x &lt; 3<br>x는 3보다 크거나 같다 → x ≥ 3 &nbsp;/&nbsp; x는 3보다 크지 않다 → x ≤ 3 (크지 않다 = 작거나 같다)</div>
+ <div class="tip"><span class="lb">주의</span><br>'이상, 이하'는 그 수를 <b>포함</b>하고, '초과, 미만'은 <b>포함하지 않아요</b>.</div>
+ <div class="deep"><span class="lb">세 수의 대소 관계</span><br>x는 −5보다 크고 2보다 작거나 같다 → <b>−5 &lt; x ≤ 2</b><br>이때 x가 정수라면 −4, −3, −2, −1, 0, 1, 2로 7개예요.</div>`],
+ ['유리수의 덧셈',`<p class="big"><b>부호가 같은 두 수</b>: 절댓값의 <b>합</b>에 <b>공통인 부호</b>를 붙여요.</p>
+ <div class="ex">(+2)+(+3) = +(2+3) = +5 &nbsp;&nbsp; (−2)+(−3) = −(2+3) = −5</div>
+ <p class="big"><b>부호가 다른 두 수</b>: 절댓값의 <b>차</b>에 <b>절댓값이 큰 수의 부호</b>를 붙여요.</p>
+ <div class="ex">(+1)+(−3) = −(3−1) = −2 &nbsp;&nbsp; (−1)+(+3) = +(3−1) = +2</div>
+ <div class="deep"><span class="lb">수직선과 돈으로 이해하기</span><br>+는 오른쪽으로, −는 왼쪽으로 가는 화살표예요. (+1)+(−3)은 0에서 오른쪽으로 1칸 간 뒤 왼쪽으로 3칸 → −2에 도착해요.<br>돈으로는 1000원 받고(+1) 3000원 내면(−3) 결국 2000원 손해(−2)예요.</div>
+ <div class="tip"><span class="lb">참고</span><br>• 어떤 수와 0의 합은 그 수 자신이에요. (−5)+0 = −5<br>• 절댓값이 같고 부호가 다른 두 수의 합은 0이에요. (+3)+(−3) = 0<br>• 분수끼리는 통분해서, 소수와 분수는 한쪽으로 바꿔서 계산해요.</div>
+ <p><b>덧셈의 계산 법칙</b> (세 수 a, b, c)</p><ul><li><b>교환법칙</b>: a+b = b+a</li><li><b>결합법칙</b>: (a+b)+c = a+(b+c) → 그래서 괄호 없이 a+b+c로 써요.</li></ul>
+ <div class="ex"><span class="lb">법칙을 쓰면 편해요</span><br>(+${F(1,2)})+(+7)+(−${F(1,2)}) = (+7)+{(+${F(1,2)})+(−${F(1,2)})} = (+7)+0 = +7</div>`],
+ ['유리수의 뺄셈',`<p class="big">빼는 수의 <b>부호를 바꿔서 덧셈으로</b> 고쳐 계산해요.</p>
+ <div class="ex">(−3)−(+7) = (−3)+(−7) = −10 &nbsp;&nbsp; (−1)−(−6) = (−1)+(+6) = +5</div>
+ <div class="deep"><span class="lb">짝꿍 공식</span><br>−(+□) = +(−□) : +□를 빼는 것은 −□를 더하는 것<br>−(−□) = +(+□) : −□를 빼는 것은 +□를 더하는 것</div>
+ <div class="tip"><span class="lb">주의</span><br>• 어떤 수에서 0을 뺀 값은 그 수 자신이에요.<br>• <b>뺄셈에서는 교환법칙과 결합법칙이 성립하지 않아요.</b> (+6)−(+2) = +4이지만 (+2)−(+6) = −4</div>
+ <p class="big"><b>덧셈과 뺄셈의 혼합 계산</b>: ① 뺄셈을 모두 덧셈으로 고친다 → ② 교환·결합법칙으로 양수는 양수끼리, 음수는 음수끼리 모아 계산한다.</p>
+ <div class="ex">(+3)−(+2)+(−5)−(−9)<br>= (+3)+(−2)+(−5)+(+9) &nbsp;← 뺄셈을 덧셈으로<br>= {(+3)+(+9)}+{(−2)+(−5)} &nbsp;← 같은 부호끼리 모으기<br>= (+12)+(−7) = +5</div>
+ <p class="big"><b>부호가 생략된 식</b>: 생략된 +와 괄호를 넣은 뒤 같은 방법으로 해요.</p>
+ <div class="ex">2−5+4−6 = (+2)−(+5)+(+4)−(+6)<br>= (+2)+(+4)+(−5)+(−6) = (+6)+(−11) = −5</div>`],
+ ['유리수의 곱셈',`<p class="big"><b>부호가 같은 두 수</b>: 절댓값의 곱에 <b>+</b> &nbsp;/&nbsp; <b>부호가 다른 두 수</b>: 절댓값의 곱에 <b>−</b></p>
+ ${PV(['','결과의 부호','예'],[['(+)×(+)','+','(+5)×(+7) = +35'],['(−)×(−)','+','(−5)×(−7) = +35'],['(+)×(−)','−','(+3)×(−8) = −24'],['(−)×(+)','−','(−3)×(+8) = −24']])}
+ <p>어떤 수와 0의 곱은 항상 0이에요. (−3)×0 = 0</p>
+ <p><b>곱셈의 계산 법칙</b>: 교환법칙 a×b = b×a, 결합법칙 (a×b)×c = a×(b×c) → 괄호 없이 a×b×c로 써요.</p>
+ <p class="big"><b>세 수 이상의 곱셈</b>: ① <b>음수의 개수</b>로 부호를 정한다 (짝수 개 → +, 홀수 개 → −) ② 절댓값의 곱에 그 부호를 붙인다.</p>
+ <div class="ex">(−${F(2,3)})×(−10)×(−${F(3,4)}) &nbsp;← 음수 3개라서 부호는 −<br>= −(${F(2,3)}×10×${F(3,4)}) = −5</div>
+ <p class="big"><b>거듭제곱</b>: 양수의 거듭제곱은 항상 양수. 음수의 거듭제곱은 <b>지수가 짝수면 +, 홀수면 −</b>.</p>
+ <div class="ex">(−3)<sup>2</sup> = (−3)×(−3) = +9 &nbsp; (−3)<sup>3</sup> = (−3)×(−3)×(−3) = −27<br>(−1)<sup>100</sup> = 1, &nbsp;(−1)<sup>101</sup> = −1</div>
+ <div class="tip"><span class="lb">가장 많이 틀리는 것</span><br>(−3)<sup>2</sup> = (−3)×(−3) = <b>+9</b> &nbsp;← −3을 2번 곱함<br>−3<sup>2</sup> = −(3×3) = <b>−9</b> &nbsp;← 3을 2번 곱한 뒤 −를 붙임<br>그래서 (−3)<sup>2</sup> ≠ −3<sup>2</sup></div>
+ <p class="big"><b>분배법칙</b>: a×(b+c) = a×b+a×c, &nbsp;(a+b)×c = a×c+b×c</p>
+ <div class="ex">36×{${F(1,3)}+(−${F(3,4)})} = 36×${F(1,3)}+36×(−${F(3,4)}) = 12+(−27) = −15<br>거꾸로 묶어도 편해요: 41×6+59×6 = (41+59)×6 = 600</div>`],
+ ['유리수의 나눗셈',`<p class="big"><b>부호가 같은 두 수</b>: 절댓값의 나눗셈의 몫에 <b>+</b> &nbsp;/&nbsp; <b>부호가 다른 두 수</b>: 몫에 <b>−</b> (곱셈과 부호 규칙이 같아요)</p>
+ <div class="ex">(+4)÷(+2) = +2, &nbsp;(−4)÷(−2) = +2, &nbsp;(+9)÷(−3) = −3, &nbsp;(−9)÷(+3) = −3</div>
+ <div class="tip"><span class="lb">주의</span><br>• 0 ÷ (0이 아닌 수) = 0. 어떤 수를 <b>0으로 나누는 것은 생각하지 않아요.</b><br>• 나눗셈에서도 교환법칙과 결합법칙이 성립하지 않아요. (+6)÷(+2) = +3이지만 (+2)÷(+6) = +${F(1,3)}</div>
+ <p class="big"><b>역수</b>: 두 수의 곱이 1일 때, 한 수를 다른 수의 역수라고 해요.</p>
+ <div class="ex">(−${F(3,4)})×(−${F(4,3)}) = 1 → −${F(3,4)}의 역수는 −${F(4,3)}<br>정수 5 = ${F(5,1)} → 역수 ${F(1,5)} &nbsp;/&nbsp; 소수 −0.1 = −${F(1,10)} → 역수 −10 &nbsp;/&nbsp; 대분수 1${F(2,3)} = ${F(5,3)} → 역수 ${F(3,5)}</div>
+ <div class="tip"><span class="lb">주의</span><br>역수를 구할 때 <b>부호는 바뀌지 않아요.</b> −2의 역수는 −${F(1,2)}이에요. (${F(1,2)} ✗)<br>0은 역수가 없어요. 0에 어떤 수를 곱해도 1이 될 수 없으니까요.</div>
+ <p class="big"><b>역수를 이용한 나눗셈</b>: 나누는 수의 역수를 곱해서 곱셈으로 고쳐 계산해요.</p>
+ <div class="ex">(+${F(2,5)})÷(−${F(4,15)}) = (+${F(2,5)})×(−${F(15,4)}) = −(${F(2,5)}×${F(15,4)}) = −${F(3,2)}</div>
+ <p class="big"><b>곱셈과 나눗셈의 혼합 계산</b>: ① 거듭제곱 먼저 → ② 나눗셈은 역수의 곱셈으로 → ③ 음수 개수로 부호를 정하고 절댓값을 곱해요.</p>
+ <div class="ex">(−${F(1,2)})<sup>3</sup>×(−${F(5,3)})÷(−${F(15,8)})<br>= (−${F(1,8)})×(−${F(5,3)})×(−${F(8,15)}) &nbsp;← 음수 3개라서 −<br>= −(${F(1,8)}×${F(5,3)}×${F(8,15)}) = −${F(1,9)}</div>
+ <div class="tool"><label>직접 해 보기: 두 수의 사칙계산을 규칙과 함께 보여 줘요</label>
+ <div class="two"><input id="xa" autocomplete="off" value="-1" aria-label="첫째 수"><select id="xo" aria-label="연산"><option value="+">+</option><option value="-">−</option><option value="*">×</option><option value="/">÷</option></select><input id="xb" autocomplete="off" value="3" aria-label="둘째 수"></div><div id="xr"></div></div>`],
+ ['혼합 계산의 순서',`<p class="big">덧셈, 뺄셈, 곱셈, 나눗셈이 섞인 식은 이 순서로 계산해요.</p>
+ <div class="chain"><span>① 거듭제곱</span><i>→</i><span>② 괄호 안: ( ) → { } → [ ]</span><i>→</i><span>③ ×, ÷</span><i>→</i><span>④ +, −</span></div>
+ <div class="ex"><span class="lb">예</span><br>2 − [{(−3)<sup>2</sup> − 6÷${F(3,2)}} + 1]<br>① (−3)<sup>2</sup> = 9<br>② 6÷${F(3,2)} = 6×${F(2,3)} = 4<br>③ 9 − 4 = 5<br>④ 5 + 1 = 6<br>⑤ 2 − 6 = <b>−4</b></div>
+ <div class="deep"><span class="lb">보충: 곱과 몫으로 부호 알아내기</span><br>a×b &gt; 0, a÷b &gt; 0 → a, b는 <b>같은 부호</b><br>a×b &lt; 0, a÷b &lt; 0 → a, b는 <b>다른 부호</b><br>예: a×b &lt; 0이고 a &gt; b이면 → 부호가 다르고 a가 더 크니까 a &gt; 0, b &lt; 0</div>
+ <div class="tool"><label for="ei">직접 해 보기: 식을 넣으면 계산 순서대로 풀어 줘요</label>
+ <p style="margin:0 0 6px">^는 거듭제곱, 3/2는 분수예요. ×는 * 또는 x, ÷는 : 로 써도 돼요. 괄호는 ( ) { } [ ] 모두 돼요.</p>
+ <input id="ei" autocomplete="off" value="2-[{(-3)^2-6÷3/2}+1]" style="max-width:100%"><div id="eo"></div></div>`],
+ ['한눈에 정리 · 이어지는 개념',`${PV(['계산','방법'],[['덧셈 (부호 같음)','절댓값의 합 + 공통인 부호'],['덧셈 (부호 다름)','절댓값의 차 + 절댓값이 큰 수의 부호'],['뺄셈','빼는 수의 부호를 바꿔 덧셈으로'],['곱셈·나눗셈','부호 같으면 +, 다르면 − (나눗셈은 역수를 곱해서)'],['세 수 이상의 곱','음수가 짝수 개면 +, 홀수 개면 −'],['혼합 계산','거듭제곱 → 괄호 → ×÷ → +−']])}
+ <p><b>먼저 배운 것:</b> <a href="math-map.html#map-t4" style="color:var(--b);font-weight:700">초6 분수의 나눗셈, 소수의 나눗셈 (초등 흐름도) →</a></p>
+ <p><b>이어지는 것:</b> 음수를 넣어 식의 값 구하기 → 중1 문자와 식, 일차방정식 / 수의 범위 넓히기 → 중2 유리수와 순환소수, 중3 제곱근과 실수</p>`]
+ ],
+ init(){
+  const val=id=>calc(document.getElementById(id).value).q;
+  const box=(lo,hi,...q)=>{const vs=q.map(qv);if(vs.some(v=>Math.abs(v)>10))return '<p class="res">수직선은 −10부터 10 사이의 수만 그려요.</p>';return NL(q,Math.min(lo,Math.floor(Math.min(...vs))-1),Math.max(hi,Math.ceil(Math.max(...vs))+1))};
+  // 수직선·분류·절댓값
+  const qi=document.getElementById('qi'),qo=document.getElementById('qo');
+  const qgo=()=>{let r;try{r=val('qi')}catch(e){qo.innerHTML=`<p class="res">${calcErr(e)}</p>`;return}
+   const A=qabs(r),sgn=r.n>0?'양수':r.n<0?'음수':'0 (양수도 음수도 아니에요)';
+   const cls=r.d===1?(r.n>0?'양의 정수 (= 자연수)':r.n<0?'음의 정수':'정수 0'):'정수가 아닌 유리수';
+   qo.innerHTML=`<p class="fx">${qs1(r,true)}</p>`+(qv(r)<=10&&qv(r)>=-10?(()=>{const lo=Math.min(-3,Math.floor(qv(r))-1),hi=Math.max(3,Math.ceil(qv(r))+1);return NL([r],lo,hi,r.n?[r]:[])})():'<p class="res">수직선은 −10부터 10 사이의 수만 그려요.</p>')+
+    `<ul><li><b>부호</b>: ${sgn}</li><li><b>분류</b>: ${cls}${r.d===1?' → 정수이고, 정수는 모두 유리수예요.':' → 유리수예요.'}</li>`+
+    `<li><b>절댓값</b>: |${qs1(r,true)}| = ${qh(A)} → 수직선에서 0과 이 점 사이의 거리</li>`+
+    `<li><b>절댓값이 ${qh(A)}인 수</b>: ${r.n?`+${qh(A)}, −${qh(A)} (2개)`:'0 하나뿐'}</li></ul>`};
+  qi.addEventListener('input',qgo);qgo();
+  // 크기 비교
+  const ca=document.getElementById('ca'),cb=document.getElementById('cb'),co=document.getElementById('co');
+  const cgo=()=>{let a,b;try{a=val('ca');b=val('cb')}catch(e){co.innerHTML=`<p class="res">${calcErr(e)}</p>`;return}
+   const c=qcmp(a,b),S=c>0?'&gt;':c<0?'&lt;':'=',sa=Math.sign(a.n),sb=Math.sign(b.n),A=qabs(a),B=qabs(b),ac=qcmp(A,B);
+   let why;
+   if(c===0)why='두 수는 같아요.';
+   else if(sa!==sb)why=sa===0||sb===0?'양수는 0보다 크고, 음수는 0보다 작아요.':'양수는 음수보다 커요.';
+   else if(sa>0)why=`둘 다 양수 → 절댓값이 큰 수가 커요. |${qs1(a,true)}| = ${qh(A)}, |${qs1(b,true)}| = ${qh(B)}`;
+   else why=`둘 다 음수 → <b>절댓값이 큰 수가 작아요.</b> |${qs1(a,true)}| = ${qh(A)} ${ac>0?'&gt;':'&lt;'} |${qs1(b,true)}| = ${qh(B)}`;
+   let tong='';if(c!==0&&sa===sb&&a.d!==b.d&&(a.d>1||b.d>1)){const L=a.d*b.d/gcd(a.d,b.d);tong=`<p>통분하면 ${qs1(a,true)} = ${a.n<0?'−':'+'}${F(Math.abs(a.n)*L/a.d,L)}, ${qs1(b,true)} = ${b.n<0?'−':'+'}${F(Math.abs(b.n)*L/b.d,L)}</p>`}
+   co.innerHTML=`<p class="fx">${qs1(a,true)} ${S} ${qs1(b,true)}</p><p class="res">${why}</p>${tong}`+box(-3,3,a,b)};
+  [ca,cb].forEach(x=>x.addEventListener('input',cgo));cgo();
+  // 두 수의 사칙계산
+  const xo=document.getElementById('xo'),xr=document.getElementById('xr');
+  const sg=s=>`<span class="sg ${s==='+'?'p':'m'}">${s}</span>`;
+  const xgo=()=>{let a,b;try{a=val('xa');b=val('xb')}catch(e){xr.innerHTML=`<p class="res">${calcErr(e)}</p>`;return}
+   const L=[],o=xo.value;
+   const add=(a,b)=>{const r=qa(a,b),A=qabs(a),B=qabs(b);
+    if(a.n===0||b.n===0)L.push('어떤 수와 0의 합은 그 수 자신이에요.');
+    else if(Math.sign(a.n)===Math.sign(b.n))L.push(`부호가 같아요 → 절댓값의 합 ${qh(A)} + ${qh(B)} = ${qh(qa(A,B))}에 공통인 부호 ${sg(a.n>0?'+':'−')}를 붙여요.`);
+    else{const c=qcmp(A,B);if(c===0)L.push('절댓값이 같고 부호가 다르면 합은 0이에요.');
+     else{const big=c>0?a:b;L.push(`부호가 달라요 → 절댓값의 차 ${qh(c>0?A:B)} − ${qh(c>0?B:A)} = ${qh(qsub(c>0?A:B,c>0?B:A))}에 절댓값이 큰 수 ${qp1(big)}의 부호 ${sg(big.n>0?'+':'−')}를 붙여요.`)}}
+    return r};
+   const mul=(a,b)=>{const r=qm(a,b);if(a.n===0||b.n===0){L.push('어떤 수와 0의 곱은 0이에요.');return r}
+    const same=Math.sign(a.n)===Math.sign(b.n);L.push(`부호가 ${same?'같아요':'달라요'} → 절댓값의 곱 ${qh(qabs(a))} × ${qh(qabs(b))} = ${qh(qabs(r))}에 ${sg(same?'+':'−')} 부호를 붙여요.`);return r};
+   let r,sym={'+':'+','-':'−','*':'×','/':'÷'}[o];
+   try{
+    if(o==='+')r=add(a,b);
+    else if(o==='-'){L.push(`빼는 수의 부호를 바꿔 덧셈으로: ${qp1(a)} − ${qp1(b)} = ${qp1(a)} + ${qp1(qneg(b))}`);r=add(a,qneg(b))}
+    else if(o==='*')r=mul(a,b);
+    else{if(b.n===0)throw new Error('div0');if(a.n===0){L.push('0을 0이 아닌 수로 나눈 몫은 0이에요.');r=Q(0)}
+     else{const rb=qd(Q(1),b);L.push(`나누는 수 ${qp1(b)}의 역수는 ${qp1(rb)} (부호는 그대로) → 곱셈으로: ${qp1(a)} × ${qp1(rb)}`);r=mul(a,rb)}}
+   }catch(e){xr.innerHTML=`<p class="res">${calcErr(e)}</p>`;return}
+   xr.innerHTML=`<ol class="steps">${L.map(x=>`<li>${x}</li>`).join('')}</ol><p class="fx">${qp1(a)} ${sym} ${qp1(b)} = ${qs1(r,true)}</p>`};
+  ['xa','xb'].forEach(x=>document.getElementById(x).addEventListener('input',xgo));xo.addEventListener('change',xgo);xgo();
+  // 혼합 계산
+  const ei=document.getElementById('ei'),eo=document.getElementById('eo'),circ='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+  const ego=()=>{let r;try{r=calc(ei.value)}catch(e){eo.innerHTML=`<p class="res">${calcErr(e)}</p>`;return}
+   eo.innerHTML=(r.steps.length?`<ol class="steps" style="list-style:none;padding-left:0">${r.steps.map((s,i)=>`<li>${circ[i]||'·'} ${s}</li>`).join('')}</ol>`:'')+`<p class="fx">답: ${qs1(r.q)}</p>`};
+  ei.addEventListener('input',ego);ego();
  }}
 };
 const noteEl=document.getElementById('note');
-const SL={n1:'prime-factorization'},BY=Object.fromEntries(Object.entries(SL).map(([k,v])=>[v,k]));
-const XL={n1:{t:'초등 흐름도에서 먼저 배워요: 초5 약수와 배수, 약분과 통분',u:'math-map.html#map-q2',pre:true},a3:{t:'초등 흐름도에서 먼저 배워요: 초6 비와 비율, 비례식과 비례배분',u:'math-map.html#map-a5',pre:true}};
+const SL={n1:'prime-factorization',n2:'integers-rationals'},BY=Object.fromEntries(Object.entries(SL).map(([k,v])=>[v,k]));
+const XL={n2:{t:'초등 흐름도에서 먼저 배워요: 초6 분수의 나눗셈, 소수의 나눗셈',u:'math-map.html#map-t4',pre:true},n1:{t:'초등 흐름도에서 먼저 배워요: 초5 약수와 배수, 약분과 통분',u:'math-map.html#map-q2',pre:true},a3:{t:'초등 흐름도에서 먼저 배워요: 초6 비와 비율, 비례식과 비례배분',u:'math-map.html#map-a5',pre:true}};
 const xlink=x=>`<p class="xl"><a href="${x.u}">${x.t} →</a></p>`;
 const renderNote=id=>{const N=id&&NOTES[id];if(!N){noteEl.innerHTML='';return}
  noteEl.innerHTML=`<div class="nhead"><small>${esc(N.sub)}</small><h2>개념 노트: ${esc(N.title)}</h2><div class="pdfbar" id="pdfbar"><button class="btn" id="pdfb">PDF로 저장</button><span id="pdfm" class="empty" style="font-size:14px" aria-live="polite"></span></div><p class="big">${N.intro}</p>
