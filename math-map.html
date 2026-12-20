@@ -420,7 +420,7 @@ const placeName=pos=>{const u=UN[Math.floor(pos/4)],q=['','십','백','천'][pos
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const noteEl=document.getElementById('note');
 const SL={p1:'big-numbers',i6:'angles'},BY=Object.fromEntries(Object.entries(SL).map(([k,v])=>[v,k]));
-const XL={q2:{t:'중고등 흐름도에서 이어져요: 중1 소인수분해, 최대공약수와 최소공배수',u:'math-map-middle.html#note-prime-factorization'},a5:{t:'중고등 흐름도에서 이어져요: 중1 순서쌍과 좌표, 정비례와 반비례',u:'math-map-middle.html#map-a3'}};
+const XL={t4:{t:'중고등 흐름도에서 이어져요: 중1 정수와 유리수',u:'math-map-middle.html#note-integers-rationals'},q2:{t:'중고등 흐름도에서 이어져요: 중1 소인수분해, 최대공약수와 최소공배수',u:'math-map-middle.html#note-prime-factorization'},a5:{t:'중고등 흐름도에서 이어져요: 중1 순서쌍과 좌표, 정비례와 반비례',u:'math-map-middle.html#map-a3'}};
 const xlink=x=>`<p class="xl"><a href="${x.u}">${x.t} →</a></p>`;
 const renderNote=id=>{const N=id&&NOTES[id];if(!N){noteEl.innerHTML='';return}
  noteEl.innerHTML=`<div class="nhead"><small>${esc(N.sub)}</small><h2>개념 노트: ${esc(N.title)}</h2><div class="pdfbar" id="pdfbar"><button class="btn" id="pdfb">PDF로 저장</button><span id="pdfm" class="empty" style="font-size:14px" aria-live="polite"></span></div><p class="big">${N.intro}</p>
